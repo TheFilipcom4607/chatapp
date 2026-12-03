@@ -1,6 +1,11 @@
 {
  "boards": {
   "image-editing": {
+   "black-forest-labs/flux-3-1-image": {
+    "aa": "FLUX 3.1 Image (Quality)",
+    "elo": 1171,
+    "via": "base name"
+   },
    "black-forest-labs/flux-3-image": {
     "aa": "FLUX 3 Image",
     "elo": 1121,
@@ -18,12 +23,12 @@
    },
    "black-forest-labs/flux.2-klein-4b": {
     "aa": "FLUX.2 [klein] 4B",
-    "elo": 941,
+    "elo": 942,
     "via": "name"
    },
    "black-forest-labs/flux.2-max": {
     "aa": "FLUX.2 [max]",
-    "elo": 1001,
+    "elo": 1000,
     "via": "name"
    },
    "black-forest-labs/flux.2-pro": {
@@ -58,12 +63,12 @@
    },
    "google/gemini-3-pro-image": {
     "aa": "Nano Banana Pro (Gemini 3 Pro Image)",
-    "elo": 1113,
+    "elo": 1114,
     "via": "name"
    },
    "google/gemini-3.1-flash-image": {
     "aa": "Nano Banana 2 (Gemini 3.1 Flash Image)",
-    "elo": 1127,
+    "elo": 1128,
     "via": "name"
    },
    "google/gemini-3.1-flash-lite-image": {
@@ -78,7 +83,7 @@
    },
    "meta/muse-image": {
     "aa": "Muse Image",
-    "elo": 1131,
+    "elo": 1132,
     "via": "name"
    },
    "microsoft/mai-image-2.6": {
@@ -101,10 +106,10 @@
     "elo": 1180,
     "via": "name"
    },
-   "openai/gpt-image-1": {
+   "openai/gpt-5-image": {
     "aa": "GPT Image 1 (high)",
-    "elo": 995,
-    "via": "base name"
+    "elo": 996,
+    "via": "openrouter feed"
    },
    "openai/gpt-image-2": {
     "aa": "GPT Image 2 (high)",
@@ -118,17 +123,17 @@
    },
    "openai/gpt-image-2.5-sunburst": {
     "aa": "GPT Image 2.5 Sunburst (max)",
-    "elo": 1202,
+    "elo": 1203,
     "via": "base name"
    },
    "openai/gpt-image-2.6-flare": {
     "aa": "GPT Image 2.6 Flare (max)",
-    "elo": 1205,
+    "elo": 1206,
     "via": "base name"
    },
    "openai/gpt-image-2.6-sunburst": {
     "aa": "GPT Image 2.6 Sunburst (max)",
-    "elo": 1212,
+    "elo": 1211,
     "via": "base name"
    },
    "qwen/qwen-image-2.1-pro": {
@@ -138,12 +143,12 @@
    },
    "qwen/qwen-image-2.1-turbo": {
     "aa": "Qwen-Image-2.1-Turbo",
-    "elo": 1060,
+    "elo": 1061,
     "via": "name"
    },
    "qwen/qwen-image-3": {
     "aa": "Qwen-Image-3.0",
-    "elo": 1072,
+    "elo": 1071,
     "via": "override"
    },
    "qwen/qwen-image-3-pro": {
@@ -230,6 +235,11 @@
    }
   },
   "text-to-image": {
+   "black-forest-labs/flux-3-1-image": {
+    "aa": "FLUX 3.1 Image (Quality)",
+    "elo": 1185,
+    "via": "base name"
+   },
    "black-forest-labs/flux-3-image": {
     "aa": "FLUX 3 Image",
     "elo": 1114,
@@ -345,10 +355,10 @@
     "elo": 1161,
     "via": "name"
    },
-   "openai/gpt-image-1": {
+   "openai/gpt-5-image": {
     "aa": "GPT Image 1 (high)",
     "elo": 1018,
-    "via": "base name"
+    "via": "openrouter feed"
    },
    "openai/gpt-image-2": {
     "aa": "GPT Image 2 (high)",
@@ -497,6 +507,11 @@
     "elo": 1263,
     "via": "name"
    },
+   "qwen/qwen-audio-3.1-tts-plus": {
+    "aa": "Qwen-Audio-3.1-TTS-Plus",
+    "elo": 1349,
+    "via": "name"
+   },
    "speechify/simba-3.5": {
     "aa": "Simba 3.5",
     "elo": 1296,
@@ -621,12 +636,12 @@
     "name": "MAI-Image-2.5-Pro"
    },
    {
-    "elo": 1123,
+    "elo": 1124,
     "id": "8d618a95-57c5-4566-8027-74faa75478f0",
     "name": "Krea 3 (Fast)"
    },
    {
-    "elo": 1119,
+    "elo": 1120,
     "id": "a1ee4d6f-d136-434b-bb1d-066fe5f9bf6f",
     "name": "GPT Image 1.5 (high)"
    },
@@ -641,7 +656,7 @@
     "name": "grok-imagine-image-quality"
    },
    {
-    "elo": 1093,
+    "elo": 1094,
     "id": "e23a6328-1441-4633-b53c-bb2c40c5a647",
     "name": "MAI-Image-2.5-Flash"
    },
@@ -661,7 +676,7 @@
     "name": "Ideogram 4.6 (High)"
    },
    {
-    "elo": 1082,
+    "elo": 1081,
     "id": "dea37206-747e-49f3-8bed-6541ca505d03",
     "name": "Qwen-Image-2.1"
    },
@@ -676,12 +691,12 @@
     "name": "grok-imagine-image"
    },
    {
-    "elo": 1066,
+    "elo": 1067,
     "id": "8358ca21-5c7b-48f2-9b26-a1a1fa770f46",
     "name": "Ideogram 4.5 (High)"
    },
    {
-    "elo": 1064,
+    "elo": 1063,
     "id": "6c1e28b9-3165-4637-9944-c4b55d634237",
     "name": "HunyuanImage 3.0 Instruct"
    },
@@ -702,41 +717,41 @@
    },
    {
     "elo": 1043,
-    "id": "c8a7698c-a595-476d-a56b-8b3ef4f239b7",
-    "name": "Wan 2.6 Image"
-   },
-   {
-    "elo": 1042,
     "id": "6cd594e7-1871-45e2-a33d-dc73fd4aac11",
     "name": "Luma UNI 1"
    },
    {
-    "elo": 1040,
+    "elo": 1043,
+    "id": "c8a7698c-a595-476d-a56b-8b3ef4f239b7",
+    "name": "Wan 2.6 Image"
+   },
+   {
+    "elo": 1041,
     "id": "7795ac1e-7098-4dc0-9507-cfa8478cda6d",
     "name": "Wan 2.7"
    },
    {
-    "elo": 1037,
+    "elo": 1038,
     "id": "f703abde-dd2d-4d74-8c2e-32f15528eda6",
     "name": "ADM 3 Cloud (Image)"
    },
    {
-    "elo": 1028,
+    "elo": 1027,
     "id": "87c9da43-efdc-408e-b7bb-fe77ed3afa88",
     "name": "HunyuanImage 3.0 (Tencent Cloud)"
    },
    {
-    "elo": 1014,
+    "elo": 1013,
     "id": "db7a9087-0b50-41f8-ac41-fb48db3aa459",
     "name": "FLUX.2 [dev] Turbo"
    },
    {
-    "elo": 1011,
+    "elo": 1012,
     "id": "3a03722d-32c0-44f3-adde-188c51b639f1",
     "name": "FLUX.2 [klein] 9B"
    },
    {
-    "elo": 1008,
+    "elo": 1007,
     "id": "0413f436-9aa3-4f92-aa34-9432841c1830",
     "name": "FLUX.2 [dev] Flash"
    },
@@ -756,7 +771,7 @@
     "name": "Qwen Image Edit Plus 2511"
    },
    {
-    "elo": 985,
+    "elo": 984,
     "id": "a8202647-0cab-4d53-8929-683b91583a2f",
     "name": "Reve V1 (December)"
    },
@@ -766,17 +781,17 @@
     "name": "Qwen Image Edit Max 2601"
    },
    {
-    "elo": 983,
+    "elo": 982,
     "id": "9284721d-5dc9-4eec-ab5a-235aa6fdcc9f",
     "name": "P-Image-Edit"
    },
    {
-    "elo": 966,
+    "elo": 968,
     "id": "59b0cb98-b550-40f1-b863-a2daca08ab81",
     "name": "Qwen Image 2.0 (2026-03-03)"
    },
    {
-    "elo": 963,
+    "elo": 965,
     "id": "c64add40-5964-4a33-b25f-26eb1c990f27",
     "name": "Qwen Image Edit Plus 2509"
    },
@@ -796,12 +811,12 @@
     "name": "HiDream-O1-Image"
    },
    {
-    "elo": 944,
+    "elo": 943,
     "id": "84727a95-54d0-4237-b629-eae087023171",
     "name": "Kling Image O1"
    },
    {
-    "elo": 941,
+    "elo": 939,
     "id": "95a40d42-7e24-42ac-8e86-ded5ba37c6ea",
     "name": "GPT Image 1 Mini (medium)"
    },
@@ -811,12 +826,12 @@
     "name": "FLUX.1 Kontext [max]"
    },
    {
-    "elo": 917,
+    "elo": 918,
     "id": "d45130b5-0e86-48a6-b13c-c56468709cc8",
     "name": "FIBO Edit"
    },
    {
-    "elo": 911,
+    "elo": 910,
     "id": "3338f278-fb1f-4727-b9af-d51ae3ab7e36",
     "name": "FLUX.1 Kontext [pro]"
    },
@@ -826,22 +841,22 @@
     "name": "LongCat Image"
    },
    {
-    "elo": 896,
+    "elo": 895,
     "id": "508d1de3-59e8-4963-a86f-a605a9e1acb5",
     "name": "SeedEdit 3.0"
    },
    {
-    "elo": 887,
+    "elo": 886,
     "id": "b4a07a40-c0c2-475a-8326-469bdd6dff47",
     "name": "FLUX.1 Kontext [dev]"
    },
    {
-    "elo": 886,
+    "elo": 883,
     "id": "5d5701fe-a1d0-4eab-96b6-8f55b0610e1c",
     "name": "Qwen Image Edit"
    },
    {
-    "elo": 879,
+    "elo": 878,
     "id": "9cb8045c-3c85-4023-8585-88ca0eff8452",
     "name": "HiDream-O1-Image-Dev"
    },
@@ -851,12 +866,12 @@
     "name": "GLM-Image"
    },
    {
-    "elo": 781,
+    "elo": 780,
     "id": "b2a76bb0-47e8-4781-a497-1f942ca605c7",
     "name": "OmniGen V2"
    },
    {
-    "elo": 776,
+    "elo": 775,
     "id": "1189110d-671d-4de9-877c-f9797f161134",
     "name": "Bagel"
    },
@@ -866,7 +881,7 @@
     "name": "HiDream-E1.1"
    },
    {
-    "elo": 579,
+    "elo": 581,
     "id": "82b0716c-d24a-4a19-b09c-dd4366ecdb79",
     "name": "Step1X-Edit"
    }
@@ -1436,11 +1451,6 @@
    }
   ],
   "text-to-speech": [
-   {
-    "elo": 1349,
-    "id": "7c372343-eb8f-48dd-b6a7-006cb3e7aa5d",
-    "name": "Qwen-Audio-3.1-TTS-Plus"
-   },
    {
     "elo": 1342,
     "id": "be67286c-ce75-41aa-948b-1a39235f4132",
@@ -2020,5 +2030,5 @@
    }
   ]
  },
- "updated_at": "2026-12-02T14:28:19Z"
+ "updated_at": "2026-12-03T18:53:24Z"
 }
