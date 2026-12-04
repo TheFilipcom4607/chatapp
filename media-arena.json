@@ -1597,6 +1597,11 @@
     "name": "Coda v2"
    },
    {
+    "elo": 1118,
+    "id": "ae30f7ac-a820-4e67-beb1-93d50b5985bf",
+    "name": "SILMA TTS v2"
+   },
+   {
     "elo": 1113,
     "id": "fd453d8f-75f5-45b4-84ba-47cfd5ca2a93",
     "name": "Simba 3.0"
@@ -2030,5 +2035,5 @@
    }
   ]
  },
- "updated_at": "2026-12-03T18:53:24Z"
+ "updated_at": "2026-12-04T14:01:40Z"
 }
