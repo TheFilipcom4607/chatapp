@@ -429,12 +429,12 @@
   "text-to-speech": {
    "assemblyai/assemblyai-tts-1": {
     "aa": "AssemblyAI-TTS-1",
-    "elo": 1207,
+    "elo": 1206,
     "via": "name"
    },
    "deepgram/flux-tts": {
     "aa": "Flux TTS",
-    "elo": 1052,
+    "elo": 1053,
     "via": "name"
    },
    "elevenlabs/eleven-v3": {
@@ -444,22 +444,22 @@
    },
    "elevenlabs/eleven-v4": {
     "aa": "Eleven v4",
-    "elo": 1340,
+    "elo": 1339,
     "via": "name"
    },
    "elevenlabs/eleven-v4-turbo": {
     "aa": "Eleven v4 Turbo",
-    "elo": 1345,
+    "elo": 1346,
     "via": "name"
    },
    "fish-audio/drama-3": {
     "aa": "Fish Audio Drama 3",
-    "elo": 1282,
+    "elo": 1281,
     "via": "name"
    },
    "fish-audio/s2-pro": {
     "aa": "Fish Audio S2 Pro",
-    "elo": 1106,
+    "elo": 1107,
     "via": "name"
    },
    "google/gemini-2.5-flash-tts": {
@@ -469,17 +469,17 @@
    },
    "google/gemini-3.1-flash-tts-preview": {
     "aa": "Gemini 3.1 Flash TTS",
-    "elo": 1219,
+    "elo": 1220,
     "via": "openrouter feed"
    },
    "google/gemini-3.8-flash-lite-tts": {
     "aa": "Gemini 3.8 Flash-Lite TTS",
-    "elo": 1266,
+    "elo": 1267,
     "via": "name"
    },
    "google/gemini-3.8-flash-tts": {
     "aa": "Gemini 3.8 Flash TTS",
-    "elo": 1285,
+    "elo": 1286,
     "via": "name"
    },
    "hexgrad/kokoro-82m": {
@@ -504,22 +504,22 @@
    },
    "qwen/qwen-audio-3.0-tts-plus": {
     "aa": "Qwen-Audio-3.0-TTS-Plus",
-    "elo": 1263,
+    "elo": 1264,
     "via": "name"
    },
    "qwen/qwen-audio-3.1-tts-plus": {
     "aa": "Qwen-Audio-3.1-TTS-Plus",
-    "elo": 1349,
+    "elo": 1353,
     "via": "name"
    },
    "speechify/simba-3.5": {
     "aa": "Simba 3.5",
-    "elo": 1296,
+    "elo": 1298,
     "via": "name"
    },
    "x-ai/grok-voice-tts-1.0": {
     "aa": "SpaceXAI TTS",
-    "elo": 1163,
+    "elo": 1162,
     "via": "openrouter feed"
    }
   },
@@ -1452,7 +1452,7 @@
   ],
   "text-to-speech": [
    {
-    "elo": 1342,
+    "elo": 1340,
     "id": "be67286c-ce75-41aa-948b-1a39235f4132",
     "name": "Fish Audio S3 Pro"
    },
@@ -1472,32 +1472,32 @@
     "name": "Lightning V3.1 Pro (Oct 2026)"
    },
    {
-    "elo": 1272,
+    "elo": 1275,
     "id": "359b0666-ac70-4eb2-9804-c2bd02e06f9a",
     "name": "Realtime TTS-2"
    },
    {
-    "elo": 1257,
+    "elo": 1258,
     "id": "5177af39-8605-4e2f-b13a-b97f94cb8022",
     "name": "Simba 3.2"
    },
    {
-    "elo": 1240,
+    "elo": 1242,
     "id": "e0d591c1-c69a-421b-9e73-6c19c3de6c30",
     "name": "Fish Audio Drama 3 Preview"
    },
    {
-    "elo": 1230,
+    "elo": 1229,
     "id": "d1fcdeff-86ab-46af-b163-bbd062cc80e7",
     "name": "Breeze TTS 2"
    },
    {
-    "elo": 1221,
+    "elo": 1220,
     "id": "2921a8a0-35f6-483d-b183-0c8a1c8bab30",
     "name": "v3 Conversational"
    },
    {
-    "elo": 1216,
+    "elo": 1217,
     "id": "b8ae91a5-c9c0-4972-9b31-293bce09c984",
     "name": "StepAudio 2.5 TTS (Aug 2026)"
    },
@@ -1507,22 +1507,22 @@
     "name": "Realtime TTS-2 Flash"
    },
    {
-    "elo": 1212,
+    "elo": 1211,
     "id": "ec6b1b97-62a5-4bf3-b838-17ab97d632c6",
     "name": "Voxtral 3 TTS"
    },
    {
-    "elo": 1197,
+    "elo": 1198,
     "id": "bddcb936-9715-4242-a936-510d8f276e4c",
     "name": "Sonic 3.5"
    },
    {
-    "elo": 1189,
+    "elo": 1190,
     "id": "bbc80a38-96a7-4fc2-ac14-64e6f2d7ea85",
     "name": "Luna TTS"
    },
    {
-    "elo": 1182,
+    "elo": 1183,
     "id": "9e67d197-552b-4186-be31-c8ce21a7179b",
     "name": "Soniox TTS Real-Time v2"
    },
@@ -1532,12 +1532,12 @@
     "name": "Ming-3.0-tts"
    },
    {
-    "elo": 1178,
+    "elo": 1177,
     "id": "2facb921-e71c-4e9a-b1c4-438075208650",
     "name": "Fish Audio S2.1 Pro (Oct 2026)"
    },
    {
-    "elo": 1175,
+    "elo": 1176,
     "id": "21c9750c-166b-4517-a38b-3c7622bcbd42",
     "name": "Gradium TTS (Oct 2026)"
    },
@@ -1552,22 +1552,22 @@
     "name": "Falcon 2"
    },
    {
-    "elo": 1154,
+    "elo": 1156,
     "id": "3d455593-5cc5-4b00-bd35-289fe2c785de",
     "name": "Gradium TTS (Aug 2026)"
    },
    {
-    "elo": 1153,
+    "elo": 1154,
     "id": "59719e55-ec01-44c4-8c40-8ec20242520d",
     "name": "Azure HD 2.5"
    },
    {
-    "elo": 1153,
+    "elo": 1154,
     "id": "06e8b0ac-d729-4e81-a9d9-bf5730451311",
     "name": "Falcon 2.1"
    },
    {
-    "elo": 1139,
+    "elo": 1138,
     "id": "bfd67e0a-80d2-4fdd-ac5f-1911f2791ed0",
     "name": "Async Flash v1.5"
    },
@@ -1592,17 +1592,17 @@
     "name": "Speech 2.6 HD"
    },
    {
-    "elo": 1120,
+    "elo": 1123,
     "id": "4d22c37d-8a05-4865-a7a4-9f3b3b6f8249",
     "name": "Coda v2"
    },
    {
-    "elo": 1118,
+    "elo": 1115,
     "id": "ae30f7ac-a820-4e67-beb1-93d50b5985bf",
     "name": "SILMA TTS v2"
    },
    {
-    "elo": 1113,
+    "elo": 1114,
     "id": "fd453d8f-75f5-45b4-84ba-47cfd5ca2a93",
     "name": "Simba 3.0"
    },
@@ -1617,17 +1617,17 @@
     "name": "TTS-1 HD"
    },
    {
-    "elo": 1108,
-    "id": "05bb1e1a-09ec-4192-9be4-168267324f30",
-    "name": "Phonon 31M (English)"
-   },
-   {
     "elo": 1106,
     "id": "65166a7b-b42c-4a68-b051-9662facd2f91",
     "name": "Speech-02-HD"
    },
    {
-    "elo": 1100,
+    "elo": 1105,
+    "id": "05bb1e1a-09ec-4192-9be4-168267324f30",
+    "name": "Phonon 31M (English)"
+   },
+   {
+    "elo": 1099,
     "id": "0af2723d-0560-45b0-8cdb-81f19bcdceba",
     "name": "Step Audio EditX (Mar 2026)"
    },
@@ -1637,7 +1637,7 @@
     "name": "Turbo v2.5"
    },
    {
-    "elo": 1093,
+    "elo": 1094,
     "id": "46730007-0d7b-4395-8077-2b5104ea79b0",
     "name": "OpenAudio S1"
    },
@@ -1652,12 +1652,12 @@
     "name": "Speech-02-Turbo"
    },
    {
-    "elo": 1089,
+    "elo": 1088,
     "id": "6d2c7daa-7585-4b85-b1db-239c1c29b9a3",
     "name": "Speech 2.6"
    },
    {
-    "elo": 1084,
+    "elo": 1085,
     "id": "a3824338-576c-4deb-8446-264eb9895db2",
     "name": "Gemini 2.5 Flash Lite TTS"
    },
@@ -1697,7 +1697,7 @@
     "name": "Polly Generative"
    },
    {
-    "elo": 1063,
+    "elo": 1064,
     "id": "49198771-e5ea-4c4e-bad9-e57671a92291",
     "name": "Magpie-Multilingual 357M (Feb 2026)"
    },
@@ -1712,7 +1712,7 @@
     "name": "Octave 2"
    },
    {
-    "elo": 1060,
+    "elo": 1059,
     "id": "5d986332-116b-470b-84d4-4d9bf33cc7a9",
     "name": "Maya 2 Flash"
    },
@@ -1722,19 +1722,19 @@
     "name": "Coda"
    },
    {
+    "elo": 1051,
+    "id": "291fe690-9bbd-452b-a352-87edab0c90b6",
+    "name": "Maya 2 Global"
+   },
+   {
     "elo": 1050,
     "id": "081709c5-d010-462f-b6ad-ef128df78cbd",
     "name": "Maya1"
    },
    {
-    "elo": 1050,
+    "elo": 1049,
     "id": "abdcf494-6c73-4574-ade9-6672cdb21936",
     "name": "MiMo-V2.5-TTS"
-   },
-   {
-    "elo": 1050,
-    "id": "291fe690-9bbd-452b-a352-87edab0c90b6",
-    "name": "Maya 2 Global"
    },
    {
     "elo": 1044,
@@ -1747,17 +1747,17 @@
     "name": "OpenAudio S1 Mini"
    },
    {
+    "elo": 1039,
+    "id": "2e9ecf4e-7aca-41ac-9436-a5c0c5664fe0",
+    "name": "Gemini 2.5 Pro (Dec 2025)"
+   },
+   {
     "elo": 1038,
     "id": "009f6201-1862-454e-87b5-e2a367bc027f",
     "name": "Octave TTS"
    },
    {
-    "elo": 1038,
-    "id": "2e9ecf4e-7aca-41ac-9436-a5c0c5664fe0",
-    "name": "Gemini 2.5 Pro (Dec 2025)"
-   },
-   {
-    "elo": 1037,
+    "elo": 1036,
     "id": "58e4baac-f1c7-4a67-b812-bb7feda26a3b",
     "name": "Bland Speech v3"
    },
@@ -1772,32 +1772,32 @@
     "name": "Azure Neural"
    },
    {
-    "elo": 1030,
-    "id": "8b4be309-2f31-4ff2-be79-a6652c29ab12",
-    "name": "Polly Long-Form"
-   },
-   {
-    "elo": 1029,
+    "elo": 1031,
     "id": "ed574df4-d4f7-4c60-b19a-f1b80828aa98",
     "name": "Lightning v3.1"
    },
    {
-    "elo": 1027,
+    "elo": 1031,
+    "id": "8b4be309-2f31-4ff2-be79-a6652c29ab12",
+    "name": "Polly Long-Form"
+   },
+   {
+    "elo": 1028,
     "id": "c8b0b07c-26a7-444c-a8ff-c412a3d433b7",
     "name": "MAI-Voice-1"
    },
    {
-    "elo": 1026,
+    "elo": 1027,
     "id": "c8c8fcf1-03cb-4b63-a6c9-d72cab227b3f",
     "name": "T2A-01-Turbo"
    },
    {
-    "elo": 1023,
+    "elo": 1022,
     "id": "6cb43d71-bd49-4b44-9635-9ea5f28fd376",
     "name": "Chatterbox"
    },
    {
-    "elo": 1007,
+    "elo": 1006,
     "id": "51bcb5a8-e358-499e-a0c9-139f6c1cbd78",
     "name": "Raon SpeechLM"
    },
@@ -1832,7 +1832,7 @@
     "name": "Neuphonic TTS"
    },
    {
-    "elo": 933,
+    "elo": 934,
     "id": "e57717ab-0e5f-40eb-a585-02ac00fc796b",
     "name": "Kugel 3"
    },
@@ -1852,7 +1852,7 @@
     "name": "XTTS v2"
    },
    {
-    "elo": 906,
+    "elo": 905,
     "id": "5d922a1e-af77-4dae-adb4-7428dd634d5a",
     "name": "Mist V2"
    },
@@ -2035,5 +2035,5 @@
    }
   ]
  },
- "updated_at": "2026-12-04T14:01:40Z"
+ "updated_at": "2026-12-04T23:57:26Z"
 }
