@@ -8,7 +8,7 @@
    },
    "black-forest-labs/flux-3-image": {
     "aa": "FLUX 3 Image",
-    "elo": 1121,
+    "elo": 1120,
     "via": "name"
    },
    "black-forest-labs/flux-3-image-klein": {
@@ -18,17 +18,17 @@
    },
    "black-forest-labs/flux.2-flex": {
     "aa": "FLUX.2 [flex]",
-    "elo": 998,
+    "elo": 997,
     "via": "name"
    },
    "black-forest-labs/flux.2-klein-4b": {
     "aa": "FLUX.2 [klein] 4B",
-    "elo": 938,
+    "elo": 936,
     "via": "name"
    },
    "black-forest-labs/flux.2-max": {
     "aa": "FLUX.2 [max]",
-    "elo": 1002,
+    "elo": 1001,
     "via": "name"
    },
    "black-forest-labs/flux.2-pro": {
@@ -43,22 +43,22 @@
    },
    "bytedance-seed/seedream-5-0-lite": {
     "aa": "Seedream 5.0 Lite",
-    "elo": 1062,
+    "elo": 1061,
     "via": "name"
    },
    "bytedance-seed/seedream-5-0-pro": {
     "aa": "Seedream 5.0 Pro",
-    "elo": 1137,
+    "elo": 1138,
     "via": "name"
    },
    "bytedance-seed/seedream-5-5": {
     "aa": "Seedream 5.5",
-    "elo": 1158,
+    "elo": 1157,
     "via": "name"
    },
    "google/gemini-2.5-flash-image": {
     "aa": "Nano Banana (Gemini 2.5 Flash Image)",
-    "elo": 986,
+    "elo": 985,
     "via": "name"
    },
    "google/gemini-3-pro-image": {
@@ -83,7 +83,7 @@
    },
    "google/gemini-nano-banana-3": {
     "aa": "Nano Banana 3",
-    "elo": 1190,
+    "elo": 1191,
     "via": "name"
    },
    "meta/muse-image": {
@@ -103,7 +103,7 @@
    },
    "microsoft/mai-image-2.7": {
     "aa": "MAI-Image-2.7",
-    "elo": 1218,
+    "elo": 1217,
     "via": "name"
    },
    "microsoft/mai-image-2.7-flash": {
@@ -113,12 +113,12 @@
    },
    "openai/gpt-image-2": {
     "aa": "GPT Image 2 (high)",
-    "elo": 1145,
+    "elo": 1144,
     "via": "base name"
    },
    "openai/gpt-image-2.5-flare": {
     "aa": "GPT Image 2.5 Flare (max)",
-    "elo": 1189,
+    "elo": 1190,
     "via": "base name"
    },
    "openai/gpt-image-2.5-sunburst": {
@@ -128,7 +128,7 @@
    },
    "openai/gpt-image-2.6-flare": {
     "aa": "GPT Image 2.6 Flare (max)",
-    "elo": 1208,
+    "elo": 1207,
     "via": "base name"
    },
    "openai/gpt-image-2.6-sunburst": {
@@ -434,12 +434,12 @@
   "text-to-speech": {
    "assemblyai/assemblyai-tts-1": {
     "aa": "AssemblyAI-TTS-1",
-    "elo": 1206,
+    "elo": 1205,
     "via": "name"
    },
    "deepgram/flux-tts": {
     "aa": "Flux TTS",
-    "elo": 1049,
+    "elo": 1047,
     "via": "name"
    },
    "elevenlabs/eleven-v3": {
@@ -454,17 +454,22 @@
    },
    "elevenlabs/eleven-v4-turbo": {
     "aa": "Eleven v4 Turbo",
-    "elo": 1346,
+    "elo": 1345,
     "via": "name"
    },
    "fish-audio/drama-3": {
     "aa": "Fish Audio Drama 3",
-    "elo": 1281,
+    "elo": 1279,
     "via": "name"
    },
    "fish-audio/s2-pro": {
     "aa": "Fish Audio S2 Pro",
-    "elo": 1102,
+    "elo": 1101,
+    "via": "name"
+   },
+   "fish-audio/s3-pro": {
+    "aa": "Fish Audio S3 Pro",
+    "elo": 1343,
     "via": "name"
    },
    "google/gemini-2.5-flash-tts": {
@@ -474,7 +479,7 @@
    },
    "google/gemini-3.1-flash-tts-preview": {
     "aa": "Gemini 3.1 Flash TTS",
-    "elo": 1220,
+    "elo": 1219,
     "via": "openrouter feed"
    },
    "google/gemini-3.8-flash-lite-tts": {
@@ -489,7 +494,7 @@
    },
    "hexgrad/kokoro-82m": {
     "aa": "Kokoro 82M v1.0",
-    "elo": 1059,
+    "elo": 1060,
     "via": "openrouter feed"
    },
    "minimax/speech-2.8-hd": {
@@ -499,27 +504,32 @@
    },
    "minimax/speech-2.8-turbo": {
     "aa": "Speech 2.8 Turbo",
-    "elo": 1151,
+    "elo": 1150,
     "via": "name"
    },
    "mistralai/voxtral-mini-tts-2603": {
     "aa": "Voxtral TTS",
-    "elo": 1095,
+    "elo": 1094,
     "via": "openrouter feed"
    },
    "qwen/qwen-audio-3.0-tts-plus": {
     "aa": "Qwen-Audio-3.0-TTS-Plus",
-    "elo": 1266,
+    "elo": 1267,
     "via": "name"
    },
    "qwen/qwen-audio-3.1-tts-plus": {
     "aa": "Qwen-Audio-3.1-TTS-Plus",
-    "elo": 1355,
+    "elo": 1357,
     "via": "name"
    },
    "speechify/simba-3.5": {
     "aa": "Simba 3.5",
-    "elo": 1296,
+    "elo": 1297,
+    "via": "name"
+   },
+   "stepfun/stepaudio-3-tts": {
+    "aa": "StepAudio 3 TTS",
+    "elo": 1310,
     "via": "name"
    },
    "x-ai/grok-voice-tts-1.0": {
@@ -536,22 +546,22 @@
    },
    "alibaba/happyhorse-1.1": {
     "aa": "HappyHorse-1.1",
-    "elo": 1034,
+    "elo": 1033,
     "via": "name"
    },
    "alibaba/happywan": {
     "aa": "HappyWan",
-    "elo": 1195,
+    "elo": 1196,
     "via": "name"
    },
    "alibaba/wan-2.7": {
     "aa": "Wan2.7-260612",
-    "elo": 1026,
+    "elo": 1027,
     "via": "override"
    },
    "alibaba/wan-3.0": {
     "aa": "Wan 3.0",
-    "elo": 1139,
+    "elo": 1140,
     "via": "name"
    },
    "black-forest-labs/flux-3-video": {
@@ -571,17 +581,17 @@
    },
    "google/veo-3.1": {
     "aa": "Veo 3.1",
-    "elo": 956,
+    "elo": 957,
     "via": "name"
    },
    "google/veo-3.1-fast": {
     "aa": "Veo 3.1 Fast",
-    "elo": 953,
+    "elo": 952,
     "via": "name"
    },
    "google/veo-3.1-lite": {
     "aa": "Veo 3.1 Lite",
-    "elo": 940,
+    "elo": 941,
     "via": "name"
    },
    "heygen/heygen-video-1": {
@@ -596,17 +606,17 @@
    },
    "minimax/hailuo-3-max": {
     "aa": "MiniMax H3 Max",
-    "elo": 1137,
+    "elo": 1136,
     "via": "name"
    },
    "x-ai/grok-imagine-video-1.5": {
     "aa": "Grok Imagine Video 1.5",
-    "elo": 1044,
+    "elo": 1045,
     "via": "name"
    },
    "x-ai/grok-imagine-video-1.5-lite": {
     "aa": "Grok Imagine Video 1.5 Lite",
-    "elo": 972,
+    "elo": 973,
     "via": "name"
    }
   }
@@ -621,7 +631,7 @@
     "name": "Kling Image 4.0"
    },
    {
-    "elo": 1155,
+    "elo": 1156,
     "id": "6bce2e1f-3d76-4d7f-b850-d4fe4d6d34c6",
     "name": "Krea 3 (Ultra)"
    },
@@ -631,7 +641,7 @@
     "name": "H3-Image Highspeed"
    },
    {
-    "elo": 1132,
+    "elo": 1133,
     "id": "9b61629e-500e-452f-bfaa-5e3cd11f545d",
     "name": "H3-Image"
    },
@@ -642,13 +652,13 @@
    },
    {
     "elo": 1125,
-    "id": "8d618a95-57c5-4566-8027-74faa75478f0",
-    "name": "Krea 3 (Fast)"
+    "id": "503fdcd1-5895-4145-8484-1ab301320f6d",
+    "name": "MAI-Image-2.5-Pro"
    },
    {
     "elo": 1125,
-    "id": "503fdcd1-5895-4145-8484-1ab301320f6d",
-    "name": "MAI-Image-2.5-Pro"
+    "id": "8d618a95-57c5-4566-8027-74faa75478f0",
+    "name": "Krea 3 (Fast)"
    },
    {
     "elo": 1108,
@@ -656,29 +666,29 @@
     "name": "HiDream-O1-Edit-2.0"
    },
    {
-    "elo": 1100,
+    "elo": 1099,
     "id": "9fe07c8f-8d20-4908-a991-65c00e5ef260",
     "name": "grok-imagine-image-quality"
    },
    {
-    "elo": 1095,
+    "elo": 1096,
     "id": "e23a6328-1441-4633-b53c-bb2c40c5a647",
     "name": "MAI-Image-2.5-Flash"
    },
    {
-    "elo": 1091,
+    "elo": 1092,
     "id": "ac3abb25-ef1d-43be-967e-9cd48d9d786a",
     "name": "HunyuanImage 3.5 (Preview)"
    },
    {
     "elo": 1089,
-    "id": "5aa06cdc-2d14-44d2-ae75-cd1230bca9f7",
-    "name": "Fibo 2.0"
-   },
-   {
-    "elo": 1088,
     "id": "c1843eeb-10df-475b-b966-b3d2f203903f",
     "name": "Ideogram 4.6 (High)"
+   },
+   {
+    "elo": 1089,
+    "id": "5aa06cdc-2d14-44d2-ae75-cd1230bca9f7",
+    "name": "Fibo 2.0"
    },
    {
     "elo": 1083,
@@ -691,12 +701,12 @@
     "name": "Luma UNI 1 Max"
    },
    {
-    "elo": 1075,
+    "elo": 1074,
     "id": "bcc5b88d-1bb0-45e6-9940-2f8b99567b40",
     "name": "grok-imagine-image"
    },
    {
-    "elo": 1065,
+    "elo": 1064,
     "id": "8358ca21-5c7b-48f2-9b26-a1a1fa770f46",
     "name": "Ideogram 4.5 (High)"
    },
@@ -721,7 +731,7 @@
     "name": "Wan 2.6 Image"
    },
    {
-    "elo": 1042,
+    "elo": 1041,
     "id": "7795ac1e-7098-4dc0-9507-cfa8478cda6d",
     "name": "Wan 2.7"
    },
@@ -731,17 +741,17 @@
     "name": "ADM 3 Cloud (Image)"
    },
    {
-    "elo": 1014,
+    "elo": 1013,
     "id": "db7a9087-0b50-41f8-ac41-fb48db3aa459",
     "name": "FLUX.2 [dev] Turbo"
    },
    {
-    "elo": 1012,
+    "elo": 1010,
     "id": "3a03722d-32c0-44f3-adde-188c51b639f1",
     "name": "FLUX.2 [klein] 9B"
    },
    {
-    "elo": 1009,
+    "elo": 1007,
     "id": "0413f436-9aa3-4f92-aa34-9432841c1830",
     "name": "FLUX.2 [dev] Flash"
    },
@@ -756,7 +766,7 @@
     "name": "P-Image-Edit"
    },
    {
-    "elo": 971,
+    "elo": 970,
     "id": "59b0cb98-b550-40f1-b863-a2daca08ab81",
     "name": "Qwen Image 2.0 (2026-03-03)"
    }
@@ -765,12 +775,17 @@
    {
     "elo": 1175,
     "id": "c624ed63-f983-452a-8cff-cda3d566687b",
-    "name": "Kung Fu Santa Preview"
+    "name": "PixVerse V7"
    },
    {
     "elo": 1155,
     "id": "3fcc695a-8e84-463e-8bae-5344f6806853",
     "name": "MAGI-2"
+   },
+   {
+    "elo": 1148,
+    "id": "332b987c-6a2a-4c65-a67c-d75724e6256f",
+    "name": "Bach 1.0 Pro"
    },
    {
     "elo": 1146,
@@ -791,11 +806,6 @@
     "elo": 1122,
     "id": "d55f3c1f-f2c8-4093-aeab-7d8816f6aae7",
     "name": "Hyperflow H3"
-   },
-   {
-    "elo": 1121,
-    "id": "c66de5cb-2ff1-4554-bff4-f3d347f2f7fd",
-    "name": "Bach 1.0 Pro"
    },
    {
     "elo": 1121,
@@ -836,6 +846,11 @@
     "elo": 1087,
     "id": "747aed35-d2f4-44ca-b74d-e02ba0039595",
     "name": "HiDream-O1-Video-1.0"
+   },
+   {
+    "elo": 1066,
+    "id": "9e606178-a9cc-4bc1-bd91-6ff497d8f4de",
+    "name": "FLUX 3.1 (Quality)"
    },
    {
     "elo": 1054,
@@ -1167,27 +1182,17 @@
   ],
   "text-to-speech": [
    {
-    "elo": 1339,
-    "id": "be67286c-ce75-41aa-948b-1a39235f4132",
-    "name": "Fish Audio S3 Pro"
-   },
-   {
-    "elo": 1308,
-    "id": "115a5db6-9345-48df-a046-918f3126f8f6",
-    "name": "StepAudio 3 TTS"
-   },
-   {
     "elo": 1296,
     "id": "d03dbdcb-d7b8-4bc9-aa3e-90a9e6cb43be",
     "name": "Sonic 3.6"
    },
    {
-    "elo": 1281,
+    "elo": 1282,
     "id": "7cb7b052-fd60-41ca-b718-b298f4ebf5a0",
     "name": "Lightning V3.1 Pro (Oct 2026)"
    },
    {
-    "elo": 1275,
+    "elo": 1276,
     "id": "359b0666-ac70-4eb2-9804-c2bd02e06f9a",
     "name": "Realtime TTS-2"
    },
@@ -1197,12 +1202,12 @@
     "name": "Simba 3.2"
    },
    {
-    "elo": 1240,
+    "elo": 1242,
     "id": "e0d591c1-c69a-421b-9e73-6c19c3de6c30",
     "name": "Fish Audio Drama 3 Preview"
    },
    {
-    "elo": 1230,
+    "elo": 1232,
     "id": "d1fcdeff-86ab-46af-b163-bbd062cc80e7",
     "name": "Breeze TTS 2"
    },
@@ -1212,17 +1217,17 @@
     "name": "v3 Conversational"
    },
    {
-    "elo": 1216,
+    "elo": 1217,
     "id": "b8ae91a5-c9c0-4972-9b31-293bce09c984",
     "name": "StepAudio 2.5 TTS (Aug 2026)"
    },
    {
-    "elo": 1214,
+    "elo": 1215,
     "id": "bd4e5333-0162-46b3-9e16-4f61159eec6a",
     "name": "Realtime TTS-2 Flash"
    },
    {
-    "elo": 1211,
+    "elo": 1210,
     "id": "ec6b1b97-62a5-4bf3-b838-17ab97d632c6",
     "name": "Voxtral 3 TTS"
    },
@@ -1233,21 +1238,21 @@
    },
    {
     "elo": 1183,
-    "id": "bbc80a38-96a7-4fc2-ac14-64e6f2d7ea85",
-    "name": "Luna TTS"
-   },
-   {
-    "elo": 1181,
     "id": "9e67d197-552b-4186-be31-c8ce21a7179b",
     "name": "Soniox TTS Real-Time v2"
    },
    {
-    "elo": 1177,
+    "elo": 1181,
+    "id": "bbc80a38-96a7-4fc2-ac14-64e6f2d7ea85",
+    "name": "Luna TTS"
+   },
+   {
+    "elo": 1178,
     "id": "21c9750c-166b-4517-a38b-3c7622bcbd42",
     "name": "Gradium TTS (Oct 2026)"
    },
    {
-    "elo": 1175,
+    "elo": 1177,
     "id": "2facb921-e71c-4e9a-b1c4-438075208650",
     "name": "Fish Audio S2.1 Pro (Oct 2026)"
    },
@@ -1257,7 +1262,7 @@
     "name": "Ming-3.0-tts"
    },
    {
-    "elo": 1172,
+    "elo": 1170,
     "id": "0a3ad21b-24f0-45f6-b254-019f58fdef4c",
     "name": "Gradium TTS (Sep 2026)"
    },
@@ -1267,17 +1272,17 @@
     "name": "Azure HD 2.5"
    },
    {
-    "elo": 1158,
+    "elo": 1157,
     "id": "58476ab8-ff13-4b24-9340-58d94ebea241",
     "name": "Falcon 2"
    },
    {
-    "elo": 1155,
+    "elo": 1154,
     "id": "3d455593-5cc5-4b00-bd35-289fe2c785de",
     "name": "Gradium TTS (Aug 2026)"
    },
    {
-    "elo": 1151,
+    "elo": 1152,
     "id": "06e8b0ac-d729-4e81-a9d9-bf5730451311",
     "name": "Falcon 2.1"
    },
@@ -1297,7 +1302,7 @@
     "name": "Async Pro v1.0"
    },
    {
-    "elo": 1131,
+    "elo": 1128,
     "id": "dcf9eb55-0ddc-43b8-a990-bf89ebd4da75",
     "name": "Pearl TTS v2 Flash"
    },
@@ -1317,22 +1322,22 @@
     "name": "Coda v2"
    },
    {
-    "elo": 1113,
+    "elo": 1114,
     "id": "ae30f7ac-a820-4e67-beb1-93d50b5985bf",
     "name": "SILMA TTS v2"
    },
    {
-    "elo": 1110,
-    "id": "fd453d8f-75f5-45b4-84ba-47cfd5ca2a93",
-    "name": "Simba 3.0"
-   },
-   {
-    "elo": 1110,
+    "elo": 1109,
     "id": "06b8f3e3-e4fe-4cf7-9774-30816972bb59",
     "name": "Chatterbox HD"
    },
    {
     "elo": 1109,
+    "id": "fd453d8f-75f5-45b4-84ba-47cfd5ca2a93",
+    "name": "Simba 3.0"
+   },
+   {
+    "elo": 1108,
     "id": "4a2776b8-a0c6-42f2-8ebe-db364f1ddf13",
     "name": "TTS-1 HD"
    },
@@ -1342,7 +1347,7 @@
     "name": "Phonon 31M (English)"
    },
    {
-    "elo": 1101,
+    "elo": 1099,
     "id": "65166a7b-b42c-4a68-b051-9662facd2f91",
     "name": "Speech-02-HD"
    },
@@ -1352,22 +1357,22 @@
     "name": "Step Audio EditX (Mar 2026)"
    },
    {
-    "elo": 1094,
+    "elo": 1093,
     "id": "2d3f6b08-353d-40e9-a5e7-a3c1952b2dd8",
     "name": "Turbo v2.5"
    },
    {
-    "elo": 1092,
+    "elo": 1091,
     "id": "46730007-0d7b-4395-8077-2b5104ea79b0",
     "name": "OpenAudio S1"
    },
    {
-    "elo": 1089,
+    "elo": 1090,
     "id": "9cd43eb4-f436-4ea2-b3d9-5c912bdea912",
     "name": "Multilingual v2"
    },
    {
-    "elo": 1087,
+    "elo": 1088,
     "id": "a3824338-576c-4deb-8446-264eb9895db2",
     "name": "Gemini 2.5 Flash Lite TTS"
    },
@@ -1383,18 +1388,23 @@
    },
    {
     "elo": 1074,
-    "id": "02265a20-67bc-4892-89d0-f54545b6b4a1",
-    "name": "Studio"
-   },
-   {
-    "elo": 1074,
     "id": "cccb3742-da05-4447-910c-43a5d3eda5b7",
     "name": "Flash v2.5"
    },
    {
-    "elo": 1071,
+    "elo": 1074,
+    "id": "02265a20-67bc-4892-89d0-f54545b6b4a1",
+    "name": "Studio"
+   },
+   {
+    "elo": 1072,
     "id": "0707d10e-e111-484c-8fd5-5dbb0a78029e",
     "name": "T2A-01-HD"
+   },
+   {
+    "elo": 1070,
+    "id": "99365f44-415e-4ff2-94c9-59b8b2ec5847",
+    "name": "GPT-Realtime-2"
    },
    {
     "elo": 1069,
@@ -1402,27 +1412,22 @@
     "name": "Journey"
    },
    {
-    "elo": 1069,
-    "id": "99365f44-415e-4ff2-94c9-59b8b2ec5847",
-    "name": "GPT-Realtime-2"
-   },
-   {
     "elo": 1063,
     "id": "4ef13968-15ee-4311-a6d1-685f015b0717",
     "name": "Polly Generative"
    },
    {
-    "elo": 1063,
+    "elo": 1062,
     "id": "a71d7774-e73e-4b6c-8dfe-7963273b2975",
     "name": "Sonic 3"
    },
    {
-    "elo": 1062,
+    "elo": 1061,
     "id": "f524429e-7e12-47eb-88df-6a9730f88989",
     "name": "Chirp 3: HD"
    },
    {
-    "elo": 1061,
+    "elo": 1060,
     "id": "b4a9f921-ae13-4c12-b907-6e9c6bedaf58",
     "name": "Octave 2"
    },
@@ -1432,7 +1437,7 @@
     "name": "Magpie-Multilingual 357M (Feb 2026)"
    },
    {
-    "elo": 1055,
+    "elo": 1052,
     "id": "5d986332-116b-470b-84d4-4d9bf33cc7a9",
     "name": "Maya 2 Flash"
    },
@@ -1442,14 +1447,14 @@
     "name": "MiMo-V2.5-TTS"
    },
    {
-    "elo": 1048,
-    "id": "cddf7ab5-43d6-488f-be03-1dcfbb8955d3",
-    "name": "Coda"
-   },
-   {
-    "elo": 1048,
+    "elo": 1049,
     "id": "291fe690-9bbd-452b-a352-87edab0c90b6",
     "name": "Maya 2 Global"
+   },
+   {
+    "elo": 1047,
+    "id": "cddf7ab5-43d6-488f-be03-1dcfbb8955d3",
+    "name": "Coda"
    },
    {
     "elo": 1047,
@@ -1462,24 +1467,19 @@
     "name": "OpenAudio S1 Mini"
    },
    {
-    "elo": 1041,
+    "elo": 1040,
     "id": "765fd2b5-acb4-490f-a402-eaad710f23e1",
     "name": "Async Flash v1.0"
    },
    {
-    "elo": 1039,
+    "elo": 1038,
     "id": "009f6201-1862-454e-87b5-e2a367bc027f",
     "name": "Octave TTS"
    },
    {
-    "elo": 1036,
+    "elo": 1037,
     "id": "2e9ecf4e-7aca-41ac-9436-a5c0c5664fe0",
     "name": "Gemini 2.5 Pro (Dec 2025)"
-   },
-   {
-    "elo": 1035,
-    "id": "ed574df4-d4f7-4c60-b19a-f1b80828aa98",
-    "name": "Lightning v3.1"
    },
    {
     "elo": 1033,
@@ -1488,18 +1488,23 @@
    },
    {
     "elo": 1033,
+    "id": "ed574df4-d4f7-4c60-b19a-f1b80828aa98",
+    "name": "Lightning v3.1"
+   },
+   {
+    "elo": 1033,
     "id": "7255e62a-855d-49f2-948c-2ea36bc603aa",
     "name": "Azure Neural"
    },
    {
-    "elo": 1031,
-    "id": "49dc49c3-828e-4af5-8527-49606b4f6e14",
-    "name": "Higgs Audio V3 TTS"
-   },
-   {
-    "elo": 1031,
+    "elo": 1029,
     "id": "58e4baac-f1c7-4a67-b812-bb7feda26a3b",
     "name": "Bland Speech v3"
+   },
+   {
+    "elo": 1029,
+    "id": "49dc49c3-828e-4af5-8527-49606b4f6e14",
+    "name": "Higgs Audio V3 TTS"
    },
    {
     "elo": 1029,
@@ -1507,7 +1512,7 @@
     "name": "T2A-01-Turbo"
    },
    {
-    "elo": 1026,
+    "elo": 1027,
     "id": "c8b0b07c-26a7-444c-a8ff-c412a3d433b7",
     "name": "MAI-Voice-1"
    },
@@ -1527,17 +1532,17 @@
     "name": "Zonos-v0.1"
    },
    {
-    "elo": 987,
+    "elo": 988,
     "id": "86d3b629-8222-4ab6-ba77-6d2841fbf212",
     "name": "Murf Speech Gen 2"
    },
    {
-    "elo": 955,
+    "elo": 956,
     "id": "bd053b0f-5f69-4313-a7e5-5acd71422d4a",
     "name": "VibeVoice 1.5B"
    },
    {
-    "elo": 953,
+    "elo": 954,
     "id": "80791fbe-7454-4719-9063-bedfcde606c7",
     "name": "OpenVoice v2"
    },
@@ -1547,12 +1552,12 @@
     "name": "Qwen3 TTS Flash"
    },
    {
-    "elo": 941,
+    "elo": 940,
     "id": "55912533-f2de-48e4-8318-990c435f1401",
     "name": "Neuphonic TTS"
    },
    {
-    "elo": 930,
+    "elo": 929,
     "id": "e57717ab-0e5f-40eb-a585-02ac00fc796b",
     "name": "Kugel 3"
    },
@@ -1567,7 +1572,7 @@
     "name": "WaveNet"
    },
    {
-    "elo": 914,
+    "elo": 915,
     "id": "f2f2989e-69d1-4b1c-a419-ee316e6c1c3d",
     "name": "XTTS v2"
    },
@@ -1582,7 +1587,7 @@
     "name": "Polly Neural"
    },
    {
-    "elo": 891,
+    "elo": 890,
     "id": "666ff702-a2c8-413a-a8df-61902a6e7cb9",
     "name": "Neural2"
    },
@@ -1597,12 +1602,12 @@
     "name": "StyleTTS 2"
    },
    {
-    "elo": 861,
+    "elo": 860,
     "id": "e48743dc-d44e-491b-810f-654756e08508",
     "name": "Noiz TTS"
    },
    {
-    "elo": 854,
+    "elo": 852,
     "id": "b148f186-c840-4867-8626-c55debc69533",
     "name": "Airy TTS"
    },
@@ -1619,32 +1624,32 @@
   ],
   "text-to-video": [
    {
-    "elo": 1194,
+    "elo": 1196,
     "id": "c624ed63-f983-452a-8cff-cda3d566687b",
-    "name": "Kung Fu Santa Preview"
+    "name": "PixVerse V7"
    },
    {
-    "elo": 1145,
+    "elo": 1144,
     "id": "48635dd3-c2f3-400e-b739-49a29c61c0ad",
     "name": "Utopai X"
    },
    {
-    "elo": 1144,
+    "elo": 1143,
     "id": "3fcc695a-8e84-463e-8bae-5344f6806853",
     "name": "MAGI-2"
    },
    {
-    "elo": 1138,
+    "elo": 1137,
     "id": "a7f0b4bb-703a-4563-a318-c6644415cae9",
     "name": "FLUX 3 Max"
    },
    {
-    "elo": 1135,
+    "elo": 1136,
     "id": "d55f3c1f-f2c8-4093-aeab-7d8816f6aae7",
     "name": "Hyperflow H3"
    },
    {
-    "elo": 1127,
+    "elo": 1128,
     "id": "da987d84-718f-4ac2-a278-518595967b42",
     "name": "MiniMax H3 (768p)"
    },
@@ -1654,17 +1659,12 @@
     "name": "Kling 4.0"
    },
    {
-    "elo": 1115,
-    "id": "c66de5cb-2ff1-4554-bff4-f3d347f2f7fd",
-    "name": "Bach 1.0 Pro"
-   },
-   {
-    "elo": 1112,
+    "elo": 1111,
     "id": "939dcfbc-2322-4224-bfdb-5395c4046b6c",
     "name": "Gemini Omni Flash 1.2"
    },
    {
-    "elo": 1107,
+    "elo": 1106,
     "id": "b473ac8b-88db-480f-b12e-2a67f37ee216",
     "name": "P-Video-2-Pro"
    },
@@ -1674,9 +1674,14 @@
     "name": "SkyReels V4"
    },
    {
-    "elo": 1094,
+    "elo": 1095,
     "id": "eded0137-413c-4980-9a0f-b3d14607949b",
     "name": "Pika H3 Flex"
+   },
+   {
+    "elo": 1094,
+    "id": "9e606178-a9cc-4bc1-bd91-6ff497d8f4de",
+    "name": "FLUX 3.1 (Quality)"
    },
    {
     "elo": 1080,
@@ -1704,37 +1709,37 @@
     "name": "MAGI-2 Preview"
    },
    {
-    "elo": 985,
+    "elo": 984,
     "id": "9b3e12f0-45fb-41af-9562-8d914a8d6a61",
     "name": "PixVerse V6"
    },
    {
     "elo": 924,
-    "id": "791ff10c-594f-418b-9c1a-39313784d759",
-    "name": "LTX-2.5 Pro"
-   },
-   {
-    "elo": 923,
     "id": "b5343afd-4bff-4e97-99fc-1e2edf2e8eb1",
     "name": "LTX-2.5 Fast"
    },
    {
-    "elo": 910,
+    "elo": 923,
+    "id": "791ff10c-594f-418b-9c1a-39313784d759",
+    "name": "LTX-2.5 Pro"
+   },
+   {
+    "elo": 911,
     "id": "440843ac-4961-4eef-a504-158724c11fee",
     "name": "Runway Gen-4.5 (720p)"
    },
    {
-    "elo": 904,
+    "elo": 903,
     "id": "d7c0367f-1adf-40ec-8195-5c5d1906efa8",
     "name": "Vidu Q3 Pro"
    },
    {
-    "elo": 894,
+    "elo": 893,
     "id": "043f0cb2-3565-45ad-bf78-7e2de8288e94",
     "name": "Vidu Q3 Turbo"
    },
    {
-    "elo": 891,
+    "elo": 890,
     "id": "46b5ed93-3586-4fc3-875b-4231492aea82",
     "name": "Kling O1 Pro (January)"
    },
@@ -1749,7 +1754,7 @@
     "name": "LTX-2.3 Pro"
    },
    {
-    "elo": 829,
+    "elo": 830,
     "id": "5d1c9eec-f7e5-46cd-b538-653c3f389803",
     "name": "Boreal"
    },
@@ -1765,5 +1770,5 @@
    }
   ]
  },
- "updated_at": "2026-12-14T22:52:27Z"
+ "updated_at": "2026-12-16T01:19:46Z"
 }
