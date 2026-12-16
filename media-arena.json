@@ -666,11 +666,6 @@
     "name": "HiDream-O1-Edit-2.0"
    },
    {
-    "elo": 1099,
-    "id": "9fe07c8f-8d20-4908-a991-65c00e5ef260",
-    "name": "grok-imagine-image-quality"
-   },
-   {
     "elo": 1096,
     "id": "e23a6328-1441-4633-b53c-bb2c40c5a647",
     "name": "MAI-Image-2.5-Flash"
@@ -973,11 +968,6 @@
     "elo": 1064,
     "id": "9b61629e-500e-452f-bfaa-5e3cd11f545d",
     "name": "H3-Image"
-   },
-   {
-    "elo": 1050,
-    "id": "9fe07c8f-8d20-4908-a991-65c00e5ef260",
-    "name": "grok-imagine-image-quality"
    },
    {
     "elo": 1045,
@@ -1770,5 +1760,5 @@
    }
   ]
  },
- "updated_at": "2026-12-16T01:19:46Z"
+ "updated_at": "2026-12-16T23:27:23Z"
 }
