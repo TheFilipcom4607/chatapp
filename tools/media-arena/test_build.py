@@ -82,5 +82,16 @@ class LLMStatsTests(unittest.TestCase):
         self.assertEqual(models, {"z-ai/glm-5.3": {"tps": 80, "ttft": 2.2, "ttfa": 27.2, "aa": "GLM-5.3 (Max)"}})
         self.assertEqual(unmatched, [])
 
+    def test_llm_stats_use_means_when_medians_are_null(self):
+        feed = [{"aa_id": "a", "permaslug": "lab/model"}]
+        rows = [{"id": "a", "name": "Model",
+                 "performance": {"median_output_tokens_per_second": None, "median_time_to_first_token_seconds": None,
+                                 "median_time_to_first_answer_token_seconds": None},
+                 "performance_v3": {"mean_output_tokens_per_second": 62, "mean_time_to_first_token_seconds": 3.45,
+                                    "mean_time_to_first_answer_token_seconds": 79.11}}]
+        models, unmatched = build_llm_stats(rows, feed)
+        self.assertEqual(models, {"lab/model": {"tps": 62, "ttft": 3.5, "ttfa": 79.1, "aa": "Model"}})
+        self.assertEqual(unmatched, [])
+
 if __name__ == "__main__":
     unittest.main()

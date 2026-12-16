@@ -151,17 +151,18 @@ def build_llm_stats(rows, feed_rows):
         for key in (r.get("aa_id"), r.get("aa_slug"), r.get("aa_name")):
             if key:
                 slug_for.setdefault(key, r["permaslug"])
-    def perf(row, *keys):
-        """A speed field: under `performance` in the V2 API, at the top level before it."""
-        for key in keys:
+
+    def perf(row, metric, *legacy_keys):
+        """Use the V3 mean when the older median is unavailable."""
+        for key in ("median_" + metric, *legacy_keys):
             for source in (row.get("performance") or {}, row):
                 if isinstance(source.get(key), (int, float)):
                     return source[key]
-        return None
+        return (row.get("performance_v3") or {}).get("mean_" + metric)
 
     best, unmatched = {}, []
     for row in rows:
-        tps = perf(row, "median_output_tokens_per_second")
+        tps = perf(row, "output_tokens_per_second")
         if not isinstance(tps, (int, float)) or tps <= 0:
             continue
         slug = next((slug_for[k] for k in (row.get("id"), row.get("slug"), row.get("name")) if k in slug_for), None)
@@ -178,9 +179,9 @@ def build_llm_stats(rows, feed_rows):
     # Rounded, so day-to-day jitter doesn't make a commit.
     models = {}
     for slug, (_, row) in best.items():
-        entry = {"tps": round(perf(row, "median_output_tokens_per_second")), "aa": row.get("name"),
-                 "ttft": seconds(perf(row, "median_time_to_first_token_seconds")),
-                 "ttfa": seconds(perf(row, "median_time_to_first_answer_token_seconds", "median_time_to_first_answer_token"))}
+        entry = {"tps": round(perf(row, "output_tokens_per_second")), "aa": row.get("name"),
+                 "ttft": seconds(perf(row, "time_to_first_token_seconds")),
+                 "ttfa": seconds(perf(row, "time_to_first_answer_token_seconds", "median_time_to_first_answer_token"))}
         models[slug] = {k: v for k, v in entry.items() if v is not None}
     return models, sorted(n for n in unmatched if n)
 
