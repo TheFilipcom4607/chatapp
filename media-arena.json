@@ -442,6 +442,11 @@
     "elo": 1203,
     "via": "name"
    },
+   "assemblyai/assemblyai-tts-1-1": {
+    "aa": "AssemblyAI-TTS-1.1",
+    "elo": 1115,
+    "via": "name"
+   },
    "deepgram/flux-tts": {
     "aa": "Flux TTS",
     "elo": 1046,
@@ -1775,5 +1780,5 @@
    }
   ]
  },
- "updated_at": "2026-12-18T21:13:21Z"
+ "updated_at": "2026-12-19T10:51:08Z"
 }
