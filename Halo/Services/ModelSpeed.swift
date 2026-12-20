@@ -84,6 +84,23 @@ struct ModelSpeed: Hashable, Sendable {
         return Double(out) / (duration - latency)
     }
 
+    /// Every token written, thinking included, over the whole wait from sending to the last word:
+    /// the speed the reply felt like, searches and queueing counted.
+    static func effectiveSpeed(_ m: Message) -> Double? {
+        guard let duration = m.duration, duration > 0.05, let out = m.usage?.completionTokens else { return nil }
+        return Double(out) / duration
+    }
+
+    /// Every token written, thinking included, from the first one the model sent to the last:
+    /// how fast it generated once it started. When it thought but sent nothing before the answer,
+    /// the thinking happened before the first token and this stretch can't time it (nil).
+    static func streamSpeed(_ m: Message) -> Double? {
+        guard let first = m.firstDeltaLatency, let duration = m.duration, duration - first > 0.05,
+              let usage = m.usage, let out = usage.completionTokens else { return nil }
+        if usage.reasoningTokens > 0, let answer = m.latency, answer - first <= 0.05 { return nil }
+        return Double(out) / (duration - first)
+    }
+
     /// "62 tok/s · 0.8s"
     var summary: String { "\(Int(tokensPerSecond.rounded())) tok/s · \(Self.seconds(timeToFirstToken))" }
 

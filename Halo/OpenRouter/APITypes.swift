@@ -708,6 +708,7 @@ struct GenerationStats: Decodable, Sendable, Hashable {
     var generationTime: Double?
     var tokensPrompt: Int?
     var tokensCompletion: Int?
+    var nativeTokensCompletion: Int?
     var nativeTokensReasoning: Int?
     var nativeTokensCached: Int?
 
@@ -718,6 +719,7 @@ struct GenerationStats: Decodable, Sendable, Hashable {
         case generationTime = "generation_time"
         case tokensPrompt = "tokens_prompt"
         case tokensCompletion = "tokens_completion"
+        case nativeTokensCompletion = "native_tokens_completion"
         case nativeTokensReasoning = "native_tokens_reasoning"
         case nativeTokensCached = "native_tokens_cached"
     }

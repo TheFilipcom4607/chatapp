@@ -321,6 +321,7 @@ enum DemoSeeder {
         """, to: c1) { m in
             m.reasoning = "The user wants the Schwarzschild radius for Earth's mass. r = 2GM/c^2 ≈ 8.87 mm. I'll show the formula, a table of constants, Python to verify, then generate an image."
             m.cost = 0.0112
+            m.firstDeltaLatency = 1.2
             m.latency = 3.8
             m.duration = 9.6
             m.provider = "Anthropic"

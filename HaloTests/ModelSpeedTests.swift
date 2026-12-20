@@ -75,4 +75,35 @@ final class ModelSpeedTests: XCTestCase {
         m.reasoning = ""
         XCTAssertEqual(ModelSpeed.answerTokens(m), 1_400)
     }
+
+    func testEffectiveStreamAndAnswerSpeed() {
+        // A searched reply: 1,290 thinking + 1,053 answer tokens, the answer began at 5.41s, done at 6.06s.
+        let m = Message(role: .assistant, text: "answer")
+        m.reasoning = "thinking"
+        m.firstDeltaLatency = 4.0
+        m.latency = 5.41
+        m.duration = 6.06
+        m.usage = Usage(completionTokens: 2_343, completionTokensDetails: .init(reasoningTokens: 1_290))
+        XCTAssertEqual(ModelSpeed.effectiveSpeed(m) ?? 0, 2_343 / 6.06, accuracy: 0.001)   // ~387
+        XCTAssertEqual(ModelSpeed.streamSpeed(m) ?? 0, 2_343 / 2.06, accuracy: 0.001)      // ~1137
+        XCTAssertEqual(ModelSpeed.tokensPerSecond(m) ?? 0, 1_053 / 0.65, accuracy: 0.01)   // ~1620
+
+        // Saved before the first delta was kept: no stream speed, the others still work.
+        m.firstDeltaLatency = nil
+        XCTAssertNil(ModelSpeed.streamSpeed(m))
+        XCTAssertNotNil(ModelSpeed.effectiveSpeed(m))
+
+        // Too short a stretch to time: nothing rather than an absurd number.
+        m.firstDeltaLatency = 6.03
+        XCTAssertNil(ModelSpeed.streamSpeed(m))
+
+        // Thought without streaming it: the first thing sent was the answer, so the thinking
+        // isn't in the timed stretch (1,018 / 0.15s would read 6,800 tok/s).
+        m.firstDeltaLatency = 1.57
+        m.latency = 1.57
+        m.duration = 1.72
+        m.usage = Usage(completionTokens: 1_018, completionTokensDetails: .init(reasoningTokens: 788))
+        XCTAssertNil(ModelSpeed.streamSpeed(m))
+        XCTAssertEqual(ModelSpeed.tokensPerSecond(m) ?? 0, 230 / 0.15, accuracy: 0.01)
+    }
 }

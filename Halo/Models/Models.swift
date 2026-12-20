@@ -92,7 +92,9 @@ final class Message {
     var generationID: String?
     var usageData: Data?
     var cost: Double
-    var latency: Double?          // seconds to first token
+    var latency: Double?          // seconds to the first word of the answer
+    /// Seconds to the first thing the model sent, thinking included; nil on replies saved before it was kept.
+    var firstDeltaLatency: Double?
     var duration: Double?         // seconds total
     var statusRaw: String
     var errorText: String?

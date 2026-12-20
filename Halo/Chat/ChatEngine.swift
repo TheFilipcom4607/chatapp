@@ -422,6 +422,7 @@ final class ChatEngine {
             if let m = outcome.model { summary.modelID = m }
             summary.usage = outcome.usage
             summary.latency = outcome.latency
+            summary.firstDeltaLatency = outcome.firstDeltaLatency
             summary.duration = outcome.duration
             summary.status = .complete
             if let usage = outcome.usage {
@@ -622,6 +623,7 @@ final class ChatEngine {
                 if adopted {
                     // Started before Halo was opened again: its timings would skew the speed stats.
                     outcome.latency = nil
+                    outcome.firstDeltaLatency = nil
                     outcome.duration = nil
                 }
                 apply(outcome, to: assistant, in: conversation)
@@ -767,6 +769,7 @@ final class ChatEngine {
         var model: String?
         var title: String?
         var latency: Double?
+        var firstDeltaLatency: Double?
         var duration: Double?
     }
 
@@ -809,6 +812,11 @@ final class ChatEngine {
                 if let u = chunk.usage { outcome.usage = u }
                 for choice in chunk.choices ?? [] {
                     if let d = choice.delta {
+                        if outcome.firstDeltaLatency == nil,
+                           d.reasoning?.isEmpty == false || d.reasoningDetails?.isEmpty == false
+                            || d.content?.isEmpty == false || d.toolCalls?.isEmpty == false {
+                            outcome.firstDeltaLatency = Date().timeIntervalSince(start)
+                        }
                         if let r = d.reasoning, !r.isEmpty {
                             outcome.reasoning += r
                             shownReasoning = outcome.reasoning
@@ -903,6 +911,7 @@ final class ChatEngine {
         if let m = outcome.model { message.modelID = m }
         message.usage = outcome.usage
         message.latency = outcome.latency
+        message.firstDeltaLatency = outcome.firstDeltaLatency
         message.duration = outcome.duration
         message.status = .complete
         if let usage = outcome.usage {
@@ -1189,6 +1198,7 @@ final class ChatEngine {
         var outcome = reply.finish().outcome
         // Its timings started before Halo knew; they'd skew the speed stats.
         outcome.latency = nil
+        outcome.firstDeltaLatency = nil
         outcome.duration = nil
         apply(outcome, to: message, in: conversation)
         if needsTitle {

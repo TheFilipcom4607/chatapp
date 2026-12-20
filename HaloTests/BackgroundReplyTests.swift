@@ -104,6 +104,23 @@ final class BackgroundReplyTests: XCTestCase {
         XCTAssertTrue(outcome.toolCalls.isEmpty)
     }
 
+    func testAccumulatorTimesTheFirstDeltaBeforeTheAnswer() throws {
+        let decoder = JSONDecoder()
+        var reply = ChatEngine.ReplyAccumulator(titleEnabled: false)
+        func feed(_ line: String) throws {
+            if case .event(let event)? = try OpenRouterClient.chatStreamStep(line, decoder: decoder) { _ = reply.ingest(event) }
+        }
+        try feed(#"data: {"id":"g","choices":[{"index":0,"delta":{"role":"assistant","content":""}}]}"#)
+        XCTAssertNil(reply.outcome.firstDeltaLatency, "an empty opening delta isn't the model writing")
+        try feed(#"data: {"id":"g","choices":[{"index":0,"delta":{"reasoning":"Think"}}]}"#)
+        let first = try XCTUnwrap(reply.outcome.firstDeltaLatency)
+        XCTAssertNil(reply.outcome.latency)
+        Thread.sleep(forTimeInterval: 0.05)
+        try feed(#"data: {"id":"g","choices":[{"index":0,"delta":{"content":"Hi"}}]}"#)
+        XCTAssertEqual(reply.outcome.firstDeltaLatency, first)
+        XCTAssertGreaterThan(try XCTUnwrap(reply.outcome.latency), first)
+    }
+
     func testAccumulatorCollectsToolCalls() throws {
         let decoder = JSONDecoder()
         var reply = ChatEngine.ReplyAccumulator(titleEnabled: false)
