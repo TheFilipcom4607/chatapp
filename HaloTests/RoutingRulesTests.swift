@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 @testable import Halo
 
 final class RoutingRulesTests: XCTestCase {
@@ -239,5 +240,33 @@ final class RoutingRulesTests: XCTestCase {
             if case .pick = status { return endpoint.slug }
             return nil
         }
+    }
+
+    @MainActor func testChatTierThenModelTierThenDefault() throws {
+        let settings = AppSettings()
+        let saved = (settings.defaultServiceTier, settings.modelServiceTiers)
+        defer { (settings.defaultServiceTier, settings.modelServiceTiers) = saved }
+        settings.defaultServiceTier = ServiceTier.flex.rawValue
+        settings.modelServiceTiers = ["deepseek/deepseek-v4-1214": ServiceTier.ultrafast.rawValue]
+
+        XCTAssertEqual(settings.serviceTier(nil, model: "openai/gpt-5"), .flex)
+        XCTAssertEqual(settings.serviceTier(nil, model: "deepseek/deepseek-v4-1214"), .ultrafast)
+        XCTAssertEqual(settings.serviceTier("priority", model: "deepseek/deepseek-v4-1214"), .priority)
+    }
+
+    @MainActor func testSwitchingModelsDropsTheChatsOwnTier() throws {
+        let container = try ModelContainer(for: Conversation.self, Message.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let c = Conversation(modelID: "openai/gpt-5")
+        container.mainContext.insert(c)
+        c.serviceTier = ServiceTier.priority.rawValue
+        c.switchModel(to: "openai/gpt-5")
+        XCTAssertEqual(c.serviceTier, "priority")
+        c.switchModel(to: "deepseek/deepseek-v4-1214")
+        XCTAssertEqual(c.modelID, "deepseek/deepseek-v4-1214")
+        XCTAssertNil(c.serviceTier)
+
+        var draft = ChatDraft(modelID: "openai/gpt-5", searchMode: .auto, serviceTier: "flex")
+        draft.switchModel(to: "deepseek/deepseek-v4-1214")
+        XCTAssertNil(draft.serviceTier)
     }
 }

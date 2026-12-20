@@ -139,6 +139,13 @@ struct SettingsView: View {
                 Section {
                     MenuPickerRow(title: "Default tier", selection: $settings.defaultServiceTier,
                                   options: ServiceTier.allCases.map { .init(id: $0.rawValue, name: $0.title) })
+                    ForEach(settings.modelServiceTiers.keys.sorted { catalog.displayName($0) < catalog.displayName($1) }, id: \.self) { id in
+                        MenuPickerRow(title: catalog.displayName(id), selection: Binding(
+                            get: { settings.modelServiceTiers[id] ?? "default" },
+                            set: { settings.modelServiceTiers[id] = $0 == "default" ? nil : $0 }
+                        ), options: ServiceTier.allCases.map { .init(id: $0.rawValue, name: $0.title) }
+                            + [.init(id: "default", name: "Use default")])
+                    }
                     NavigationLink {
                         RoutingSettingsView()
                     } label: {
@@ -147,7 +154,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Speed and price")
                 } footer: {
-                    Text("Flex costs less but can be slower or unavailable when busy. Fast and Ultrafast can cost more. If Ultrafast is unavailable, OpenRouter tries Fast, then Standard. You pay for the tier that answers. Change tiers for one chat in the model menu.")
+                    Text("Flex costs less but can be slower or unavailable when busy. Fast and Ultrafast can cost more. If Ultrafast is unavailable, OpenRouter tries Fast, then Standard. You pay for the tier that answers. Give a model its own tier on its page in All models, or change the tier for one chat in the model menu.")
                 }
 
                 Section("Behavior") {

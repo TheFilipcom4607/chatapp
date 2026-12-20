@@ -52,6 +52,8 @@ final class AppSettings {
     var longChatMode: String { didSet { store.set(longChatMode, forKey: "longChatMode") } }
     /// Tier for chats that haven't picked one (a `ServiceTier` raw value).
     var defaultServiceTier: String { didSet { store.set(defaultServiceTier, forKey: "defaultServiceTier") } }
+    /// Tiers for particular models, by model id, used instead of the default.
+    var modelServiceTiers: [String: String] { didSet { store.set(modelServiceTiers, forKey: "modelServiceTiers") } }
     /// Global provider rules, plus per-model pins and blocks.
     var routingRules: RoutingRules { didSet { store.set(try? JSONEncoder().encode(routingRules), forKey: "routingRules") } }
     var modelRouting: [String: ModelRouting] { didSet { store.set(try? JSONEncoder().encode(modelRouting), forKey: "modelRouting") } }
@@ -96,6 +98,7 @@ final class AppSettings {
         appLockDelay = store.integer(forKey: "appLockDelay")
         longChatMode = store.string(forKey: "longChatMode") ?? LongChatMode.ask.rawValue
         defaultServiceTier = store.string(forKey: "defaultServiceTier") ?? ServiceTier.standard.rawValue
+        modelServiceTiers = store.dictionary(forKey: "modelServiceTiers") as? [String: String] ?? [:]
         if let data = store.data(forKey: "routingRules"),
            let saved = try? JSONDecoder().decode(RoutingRules.self, from: data) {
             routingRules = saved
@@ -136,9 +139,9 @@ final class AppSettings {
         if !enabled { disabledTools.append(capability.rawValue) }
     }
 
-    /// A chat's tier: its own choice, else the default.
-    func serviceTier(_ chosen: String?) -> ServiceTier {
-        ServiceTier(rawValue: chosen ?? defaultServiceTier) ?? .standard
+    /// A chat's tier: its own choice, else the model's, else the default.
+    func serviceTier(_ chosen: String?, model: String) -> ServiceTier {
+        ServiceTier(rawValue: chosen ?? modelServiceTiers[model] ?? defaultServiceTier) ?? .standard
     }
 
     func toggleFavorite(_ id: String) {

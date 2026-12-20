@@ -210,7 +210,7 @@ final class ChatEngine {
     func choose(_ reply: Message, in conversation: Conversation) {
         guard !isBusy(conversation) else { return }
         conversation.showBranch(through: reply)
-        if let model = reply.modelID { conversation.modelID = model }
+        if let model = reply.modelID { conversation.switchModel(to: model) }
         save()
         Haptics.selection()
     }
@@ -235,8 +235,8 @@ final class ChatEngine {
     }
 
     /// Re-runs the reply to the user message preceding `message`, optionally with another model.
-    /// The old reply stays as another branch unless `replacing` is set or it only holds a failure.
-    func regenerate(_ message: Message, in conversation: Conversation, modelID: String? = nil, replacing: Bool = false) {
+    /// The old reply stays as another branch unless it only holds a failure.
+    func regenerate(_ message: Message, in conversation: Conversation, modelID: String? = nil) {
         guard !isBusy(conversation) else { return }
         conversation.threadIfNeeded()
         let ordered = conversation.orderedMessages
@@ -245,11 +245,11 @@ final class ChatEngine {
         userStopped.remove(conversation.id)
         let reply = ordered[(userIdx + 1)...]
         let onlyFailures = reply.allSatisfy { $0.role == .assistant && ($0.status == .failed || ($0.text.isEmpty && $0.toolCalls.isEmpty)) }
-        if let first = reply.first, replacing || onlyFailures {
+        if let first = reply.first, onlyFailures {
             conversation.deleteBranch(from: first, in: context)
         }
         conversation.activeLeafID = ordered[userIdx].id
-        if let modelID { conversation.modelID = modelID }
+        if let modelID { conversation.switchModel(to: modelID) }
         save()
         Haptics.tap()
         startTurn(conversation)
@@ -257,21 +257,14 @@ final class ChatEngine {
 
     /// Retries after a failure at the end of the conversation. A failure after tool results only
     /// redoes the last step, so images, code runs and other tool work aren't paid for again.
-    func retry(_ conversation: Conversation) {
-        guard !isBusy(conversation) else { return }
-        let path = conversation.orderedMessages
-        guard let last = path.last else { return }
+    func retry(_ failure: Message, in conversation: Conversation) {
+        guard !isBusy(conversation), failure.role == .assistant, failure.status == .failed,
+              conversation.orderedMessages.last?.id == failure.id else { return }
         userStopped.remove(conversation.id)
-        if last.role == .user {
-            startTurn(conversation)
-        } else if last.role == .assistant, path.dropLast().last?.role == .tool {
-            conversation.deleteBranch(from: last, in: context)
-            save()
-            Haptics.tap()
-            startTurn(conversation)
-        } else {
-            regenerate(last, in: conversation, replacing: true)
-        }
+        conversation.deleteBranch(from: failure, in: context)
+        save()
+        Haptics.tap()
+        startTurn(conversation)
     }
 
     /// Sends an edited copy of a user message on a new branch. The original and its replies stay one tap away.
@@ -382,15 +375,16 @@ final class ChatEngine {
     /// After a reply failed because the chat no longer fits: summarize, then send the last message again.
     /// Returns false when there's nothing before that message to summarize.
     @discardableResult
-    func summarizeAndRetry(_ conversation: Conversation) -> Bool {
-        guard !isBusy(conversation) else { return true }
+    func summarizeAndRetry(_ failure: Message, in conversation: Conversation) -> Bool {
+        guard !isBusy(conversation), failure.role == .assistant, failure.status == .failed,
+              conversation.orderedMessages.last?.id == failure.id else { return false }
         conversation.threadIfNeeded()
         let path = conversation.orderedMessages
         guard let userIdx = path.lastIndex(where: { $0.role == .user }) else { return false }
         let user = path[userIdx]
         guard canSummarize(conversation, before: user) else { return false }
-        if userIdx + 1 < path.count { conversation.deleteBranch(from: path[userIdx + 1], in: context) }
-        conversation.activeLeafID = user.id
+        // Keep any completed tools after the question, just as a regular retry does.
+        conversation.deleteBranch(from: failure, in: context)
         save()
         summarize(conversation, before: user, thenReply: true)
         return true
@@ -710,8 +704,8 @@ final class ChatEngine {
                 if isCancellation(error) {
                     assistant.text = partial
                     assistant.reasoning = live.reasoning
+                    // Keep the stopped row so the user can regenerate even before the first token.
                     assistant.status = .cancelled
-                    if partial.isEmpty && live.reasoning.isEmpty { conversation.deleteBranch(from: assistant, in: context) }
                 } else {
                     assistant.text = partial
                     assistant.reasoning = live.reasoning

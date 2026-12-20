@@ -13,7 +13,7 @@ struct RoutingSettingsView: View {
     private var previewID: String { previewModelID ?? settings.defaultModelID }
     private var modelRules: ModelRouting { settings.modelRouting[previewID] ?? ModelRouting() }
     private var endpoints: [EndpointInfo] { catalog.endpoints[previewID] ?? [] }
-    private var tier: ServiceTier { settings.serviceTier(nil).resolved(in: catalog.tiers(previewID)) }
+    private var tier: ServiceTier { settings.serviceTier(nil, model: previewID).resolved(in: catalog.tiers(previewID)) }
     private var ranked: [(EndpointInfo, RoutingRules.RankStatus)] {
         RoutingRules.rank(endpoints, rules: settings.routingRules, model: modelRules, tier: tier)
     }

@@ -22,7 +22,7 @@ final class Conversation {
     /// A `SearchDepth` raw value; nil is Standard.
     var searchDepthRaw: String?
     var reasoningEffort: String?
-    /// A `ServiceTier` raw value; nil follows the default in Settings.
+    /// A `ServiceTier` raw value; nil follows the model's tier, else the default, in Settings.
     var serviceTier: String?
     var totalCost: Double
     /// Network shell commands run without asking in this chat ("Allow in chat"). Nil is no.

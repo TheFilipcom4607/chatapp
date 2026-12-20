@@ -245,7 +245,7 @@ struct MessageList: View {
     let conversation: Conversation
     @Environment(ChatEngine.self) private var engine
     @Environment(AppModel.self) private var app
-    @State private var position = ScrollPosition(edge: .bottom)
+    @State private var position = ScrollPosition(idType: UUID.self)
     @State private var nearBottom = true
 
     var body: some View {
@@ -258,7 +258,7 @@ struct MessageList: View {
         let compare = conversation.trailingCompare
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
-                ForEach(messages) { message in
+                ForEach(messages, id: \.id) { message in
                     let turn = turns[message.id]
                     // The running reply's turn has no footer yet; earlier turns keep theirs.
                     let footer = turn.flatMap { $0.hasFooter && (live == nil || message.id != messages.last?.id) ? $0 : nil }
@@ -287,6 +287,7 @@ struct MessageList: View {
                 }
                 Color.clear.frame(height: 12).id("bottom")
             }
+            .scrollTargetLayout()
             .padding(.horizontal, 16)
             .padding(.top, 8)
         }
@@ -297,13 +298,14 @@ struct MessageList: View {
         .scrollDismissesKeyboard(.immediately)
         .defaultScrollAnchor(.bottom)
         .onScrollGeometryChange(for: Bool.self) { geo in
-            geo.contentOffset.y + geo.containerSize.height >= geo.contentSize.height - 120
+            geo.visibleRect.maxY >= geo.contentSize.height - 120
         } action: { _, isNear in
             nearBottom = isNear
         }
         .background { StreamFollower(live: live, nearBottom: nearBottom, position: $position) }
-        .onChange(of: messages.count) { _, _ in
-            guard app.scrollTarget == nil else { return }
+        .onChange(of: messages.last?.id) { _, _ in
+            // Tool results can arrive while the user is reading an earlier message.
+            guard app.scrollTarget == nil, nearBottom || messages.last?.role == .user else { return }
             withAnimation(Motion.smooth) { position.scrollTo(edge: .bottom) }
         }
         .task(id: app.scrollTarget) {
@@ -328,6 +330,7 @@ struct MessageList: View {
                 }
                 .buttonStyle(.haloGlass)
                 .buttonBorderShape(.circle)
+                .accessibilityLabel("Jump to latest message")
                 .padding(.bottom, 10)
                 .transition(.scale.combined(with: .opacity))
             }

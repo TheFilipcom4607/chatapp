@@ -17,6 +17,32 @@ final class BackgroundReplyTests: XCTestCase {
 
     """
 
+    func testLateCallbacksCannotFinishAReplacementRequest() throws {
+        let runner = BackgroundRunner()
+        let id = UUID()
+        let folder = AppFolders.support.appendingPathComponent("Background")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent("job-\(id).json")
+        let current = BackgroundRunner.Job(conversationID: UUID(), messageID: id, startedAt: .now)
+        try JSONEncoder().encode(current).write(to: file)
+        defer {
+            for name in ["job-\(id).json", "sse-\(id).txt", "end-\(id).json"] {
+                try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
+            }
+        }
+
+        let old = BackgroundRunner.Job(conversationID: current.conversationID, messageID: id, startedAt: .distantPast)
+        let task = URLSession.shared.dataTask(with: URL(string: "https://example.com")!)
+        task.taskDescription = String(decoding: try JSONEncoder().encode(old), as: UTF8.self)
+        runner.urlSession(.shared, dataTask: task, didReceive: Data("old reply".utf8))
+        runner.urlSession(.shared, task: task, didCompleteWithError: URLError(.cancelled))
+        XCTAssertNil(runner.ending(for: id))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("sse-\(id).txt").path))
+        task.taskDescription = String(decoding: try JSONEncoder().encode(current), as: UTF8.self)
+        runner.urlSession(.shared, dataTask: task, didReceive: Data("new reply".utf8))
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent("sse-\(id).txt")), Data("new reply".utf8))
+    }
+
     func testSplitterHoldsPartialLines() {
         var splitter = SSELineSplitter()
         XCTAssertEqual(splitter.feed(Data("data: a\ndata: b".utf8)), ["data: a"])

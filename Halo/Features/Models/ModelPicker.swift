@@ -40,11 +40,11 @@ struct ModelPickerButton: View {
     private var tier: ServiceTier { chosenTier.resolved(in: tiers) }
 
     /// The tier the chat asks for, whether or not the current model sells it.
-    private var chosenTier: ServiceTier { settings.serviceTier(conversation.map(\.serviceTier) ?? app.draft.serviceTier) }
+    private var chosenTier: ServiceTier { settings.serviceTier(chatTier, model: currentID) }
+    /// A tier picked in this menu; it stays with the current model only.
+    private var chatTier: String? { conversation.map(\.serviceTier) ?? app.draft.serviceTier }
 
-    #if os(macOS)
     @State private var showsPopover = false
-    #endif
 
     var body: some View {
         picker
@@ -91,48 +91,8 @@ struct ModelPickerButton: View {
     }
     #else
     private var picker: some View {
-        Menu {
-            if let tiers {
-                // One row of tier buttons, with the current tier and its price in the header. Plain
-                // buttons: a palette Picker inside a Menu drew its icons but ignored taps. The group's
-                // label is the small header; a Section title above a ControlGroup isn't drawn.
-                ControlGroup {
-                    ForEach(ServiceTier.allCases.filter { tiers[$0] != nil }) { t in
-                        Button { setTier(t) } label: {
-                            Label(t == tier ? "✓ \(t.title)" : t.title, systemImage: t.icon)
-                        }
-                    }
-                } label: {
-                    Text(tier.menuTitle(tiers[tier]))
-                }
-            }
-            // At the top, where the menu opens: below a long favorites list they took a scroll to reach.
-            Section {
-                Button { Haptics.selection(); app.sheet = .modelPicker } label: {
-                    Label {
-                        Text("All models…")
-                        if newCount > 0 { Text("\(newCount) new since you last looked") }
-                    } icon: { Image(systemName: "square.grid.2x2") }
-                }
-                Button { Haptics.selection(); app.sheet = .favorites } label: { Label("Edit favorites…", systemImage: "star") }
-            }
-            Section("Favorites") {
-                ForEach(everyday, id: \.self) { modelItem($0) }
-            }
-            if !trying.isEmpty {
-                Section("Trying out") {
-                    ForEach(trying, id: \.self) { modelItem($0) }
-                }
-            }
-            if !recent.isEmpty {
-                Section("Recent") {
-                    ForEach(recent, id: \.self) { modelItem($0) }
-                }
-            }
-        } label: {
+        Button { showsPopover = true } label: {
             HStack(spacing: 6) {
-                // Models sold in tiers keep a fixed slot for the tier's icon, so switching tiers with
-                // the menu open never changes the label's width (the menu would slide to follow it).
                 if tiers != nil {
                     Image(systemName: tier.icon)
                         .font(.caption.weight(.semibold))
@@ -149,9 +109,98 @@ struct ModelPickerButton: View {
             }
             .foregroundStyle(Theme.textPrimary)
             .padding(.horizontal, 4)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(catalog.displayName(currentID))
+        .popover(isPresented: $showsPopover, arrowEdge: .top) {
+            ViewThatFits(in: .vertical) {
+                menuContent.fixedSize(horizontal: false, vertical: true)
+                ScrollView { menuContent }
+            }
+            .frame(width: 250)
+            .frame(maxHeight: 518)
+            .presentationCompactAdaptation(.popover)
         }
     }
-    #endif
+
+    private var menuContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let tiers {
+                // A native Menu's ControlGroup puts the fourth tier in a separate full-width row.
+                let price = catalog.expectedPrice(currentID, chosen: chosenTier, rules: settings.routingRules,
+                                                  routing: settings.modelRouting[currentID])?.price
+                Text(tier.menuTitle(price ?? tiers[tier]))
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(Theme.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 10)
+                HStack(spacing: 0) {
+                    ForEach(ServiceTier.allCases.filter { tiers[$0] != nil }) { t in
+                        Button { setTier(t) } label: {
+                            VStack(spacing: 5) {
+                                Image(systemName: t.icon).font(.body).frame(height: 22).accessibilityHidden(true)
+                                Text(t.title).font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.75)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 7)
+                            .foregroundStyle(t == tier ? Theme.textPrimary : Theme.textSecondary)
+                            .background(t == tier ? Theme.fillStrong : .clear, in: RoundedRectangle(cornerRadius: 13))
+                            .contentShape(Rectangle())
+                        }
+                        .accessibilityLabel(t.title)
+                        .accessibilityValue(tiers[t]?.label ?? "")
+                        .accessibilityAddTraits(t == tier ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, -9)
+                Divider().padding(.vertical, 8)
+            }
+            Button { open(.modelPicker) } label: {
+                HStack {
+                    Image(systemName: "square.grid.2x2").frame(width: 20)
+                    VStack(alignment: .leading) {
+                        Text("All models…")
+                        if newCount > 0 { Text("\(newCount) new").font(.caption).foregroundStyle(Theme.textSecondary) }
+                    }
+                    Spacer()
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            Button { open(.favorites) } label: {
+                HStack {
+                    Image(systemName: "star").frame(width: 20)
+                    Text("Edit favorites…")
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            modelSection("Favorites", ids: everyday)
+            modelSection("Trying out", ids: trying)
+            modelSection("Recent", ids: recent)
+        }
+        .buttonStyle(.plain)
+        .multilineTextAlignment(.leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+    }
+
+    private func open(_ route: SheetRoute) {
+        Haptics.selection()
+        showsPopover = false
+        app.sheet = route
+    }
+
+    @ViewBuilder private func modelSection(_ title: String, ids: [String]) -> some View {
+        if !ids.isEmpty {
+            Divider().padding(.vertical, 8)
+            Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Theme.textSecondary)
+                .padding(.leading, 28).padding(.bottom, 4)
+            ForEach(ids, id: \.self) { modelItem($0) }
+        }
+    }
 
     /// A model as a menu row: its name, with price, intelligence and your measured speed underneath.
     /// A release stamp ("1017") moves into that line, so names like "DeepSeek V4.1 Flash 1017" fit on one.
@@ -162,7 +211,8 @@ struct ModelPickerButton: View {
         var details: [String] = []
         if let stamp = split?.stamp { details.append(stamp) }
         if let model {
-            if let price = Self.price(id, model: model, chosen: chosenTier, catalog: catalog, settings: settings) {
+            let chosen = settings.serviceTier(id == currentID ? chatTier : nil, model: id)
+            if let price = Self.price(id, model: model, chosen: chosen, catalog: catalog, settings: settings) {
                 details.append((price.tier == .standard ? "" : "\(price.tier.title) ") + price.text)
             }
             if let slug = settings.modelRouting[id]?.pinned.first,
@@ -174,14 +224,26 @@ struct ModelPickerButton: View {
         if let speed = speeds[id] { details.append("\(Int(speed.tokensPerSecond.rounded()))\u{00A0}tok/s") }
         // Non-breaking spaces inside each detail, so a long line wraps between them, never inside "81 tok/s".
         let subtitle = details.joined(separator: " · ")
-        // A toggle, not a button: a menu shows a toggle's checkmark and keeps its subtitle.
-        return Toggle(isOn: Binding(get: { id == currentID }, set: { _ in select(id) })) {
-            Text(split?.name ?? full)
-            if !subtitle.isEmpty { Text(subtitle) }
+        return Button {
+            select(id)
+            showsPopover = false
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark").font(.subheadline.bold()).frame(width: 20)
+                    .opacity(id == currentID ? 1 : 0)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(split?.name ?? full).font(.callout.weight(.medium))
+                    if !subtitle.isEmpty { Text(subtitle).font(.caption).foregroundStyle(Theme.textSecondary) }
+                }
+            }
+            .padding(.vertical, 7)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
         }
-        // The app's switch style would draw it as a dimmed row; the default is a menu checkmark.
-        .toggleStyle(.automatic)
+        .accessibilityAddTraits(id == currentID ? .isSelected : [])
     }
+    #endif
 
     /// A model's price per million tokens, in/out, at the tier it will actually be served at for the
     /// chat's chosen tier ("Free" for free models; nil when the price varies and isn't known).
@@ -203,7 +265,7 @@ struct ModelPickerButton: View {
 
     private func select(_ id: String) {
         Haptics.selection()
-        if let conversation { conversation.modelID = id } else { app.draft.modelID = id }
+        if let conversation { conversation.switchModel(to: id) } else { app.draft.switchModel(to: id) }
     }
 }
 
@@ -258,7 +320,7 @@ struct ModelBrowserView: View {
     private var showsPicks: Bool { query.isEmpty && sort == .popular && !picks.isEmpty }
 
     private var groups: [Group] {
-        guard sort == .lab else { return [Group(title: showsPicks ? "All models" : nil, models: results)] }
+        guard sort == .lab, !results.isEmpty else { return [Group(title: showsPicks ? "All models" : nil, models: results)] }
         let byLab = Dictionary(grouping: results) { $0.id.split(separator: "/").first.map(String.init) ?? "" }
         let rank = { (lab: String) in Self.labOrder.firstIndex(of: lab) ?? Self.labOrder.count }
         return byLab.keys
@@ -270,10 +332,15 @@ struct ModelBrowserView: View {
     }
 
     private var currentID: String { selectedID ?? app.currentConversation?.modelID ?? app.draft.modelID }
-    /// Prices are shown for the open chat's tier (or the default tier when picking the default model).
-    private var tier: ServiceTier {
-        if onPick != nil { return settings.serviceTier(nil) }
-        return settings.serviceTier(app.currentConversation.map(\.serviceTier) ?? app.draft.serviceTier)
+    /// A tier picked in the model menu, which stays with the chat's current model only. Nil when
+    /// picking the default model or a favorite.
+    private var chatTier: String? {
+        guard onPick == nil else { return nil }
+        return app.currentConversation.map(\.serviceTier) ?? app.draft.serviceTier
+    }
+    /// Prices are shown at the tier the chat would get with each model.
+    private func tier(for id: String) -> ServiceTier {
+        settings.serviceTier(id == currentID ? chatTier : nil, model: id)
     }
 
     private func filtered(_ models: [ORModel]) -> [ORModel] {
@@ -342,10 +409,19 @@ struct ModelBrowserView: View {
                 }
                 ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
                     Section {
-                        if index == 0 && catalog.models.isEmpty {
+                        if index == 0 && catalog.models.isEmpty, let error = catalog.lastError, !catalog.isLoading {
+                            VStack(spacing: 10) {
+                                Text("Couldn’t load models").font(.headline)
+                                Text(error).font(.footnote).foregroundStyle(Theme.textSecondary)
+                                Button("Try again") { Task { await catalog.refresh() } }.buttonStyle(.haloGlass)
+                            }
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                            .listRowBackground(Color.clear)
+                        } else if index == 0 && catalog.models.isEmpty {
                             HStack { Spacer(); ProgressView(); Spacer() }.listRowBackground(Color.clear)
-                        } else if index == 0 && results.isEmpty && !query.isEmpty {
-                            Text("No models match “\(query)”")
+                        } else if index == 0 && results.isEmpty {
+                            Text(query.isEmpty ? "No models match these filters" : "No models match “\(query)”")
                                 .font(.subheadline)
                                 .foregroundStyle(Theme.textTertiary)
                                 .frame(maxWidth: .infinity)
@@ -366,7 +442,7 @@ struct ModelBrowserView: View {
             .listSectionSpacing(.compact)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.immediately)
-            .refreshable { await catalog.refresh() }
+            .refreshable { await catalog.refresh(); refresh() }
             .background(Theme.background)
             .pinnedSearchable(text: $query, prompt: "Search \(catalog.models.count) models")
             .autocorrectionDisabled()
@@ -438,7 +514,7 @@ struct ModelBrowserView: View {
             .onChange(of: catalog.models.count) { _, _ in refresh() }
             .navigationDestination(for: Route.self) { _ in RankingsView { path.append($0) } }
             .navigationDestination(for: String.self) { id in
-                ModelDetailView(modelID: id, isCurrent: id == currentID, yourSpeed: speeds[id], pickTitle: pickTitle) { pick($0) }
+                ModelDetailView(modelID: id, isCurrent: id == currentID, isChatModel: onPick == nil && id == currentID, yourSpeed: speeds[id], pickTitle: pickTitle) { pick($0) }
             }
             .onAppear {
                 if DemoSeeder.isDemo, ["modeldetail", "modelcompare"].contains(DemoSeeder.screen), path.isEmpty { path.append(currentID) }
@@ -456,12 +532,13 @@ struct ModelBrowserView: View {
     }
 
     private func row(_ model: ORModel, reasons: [ModelRanking.Reason] = []) -> some View {
-        let tiers = catalog.tiers(model.id)
+        let expected = catalog.expectedPrice(model.id, chosen: tier(for: model.id), rules: settings.routingRules,
+                                             routing: settings.modelRouting[model.id])
         return ModelRow(model: model, isSelected: model.id == currentID,
                  isFavorite: settings.favoriteModelIDs.contains(model.id),
                  isDefault: model.id == settings.defaultModelID, isNew: newIDs.contains(model.id),
                  reasons: reasons, speed: speeds[model.id],
-                 tier: tier.resolved(in: tiers), tiers: tiers, showsCoding: sort == .coding) {
+                 tier: expected?.tier ?? .standard, tierPrice: expected?.price, showsCoding: sort == .coding) {
             settings.toggleFavorite(model.id)
             Haptics.selection()
         }
@@ -494,7 +571,7 @@ struct ModelBrowserView: View {
                     } label: {
                         Text(f.rawValue)
                             .font(.footnote.weight(.semibold))
-                            .padding(.horizontal, 12)
+                            .padding(.horizontal, 10)
                             .padding(.vertical, 7)
                             .foregroundStyle(on ? Theme.onAccent : Theme.textSecondary)
                             .background(Capsule().fill(on ? Theme.accent : Theme.fill))
@@ -502,7 +579,7 @@ struct ModelBrowserView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 10)
             .padding(.vertical, 2)
         }
         // Scroll edge to edge, past the header's inset.
@@ -554,8 +631,8 @@ struct ModelBrowserView: View {
     private func pick(_ id: String) {
         Haptics.selection()
         if let onPick { onPick(id) }
-        else if let c = app.currentConversation { c.modelID = id }
-        else { app.draft.modelID = id }
+        else if let c = app.currentConversation { c.switchModel(to: id) }
+        else { app.draft.switchModel(to: id) }
         dismiss()
     }
 
@@ -577,12 +654,10 @@ struct ModelRow: View {
     var speed: ModelSpeed? = nil
     /// The first available tier for this model.
     var tier: ServiceTier = .standard
-    var tiers: [ServiceTier: TierPrice]? = nil
+    var tierPrice: TierPrice? = nil
     /// Show the coding score instead of intelligence, when the list is ranked by it.
     var showsCoding = false
     let toggleFavorite: () -> Void
-
-    private var tierPrice: TierPrice? { tier == .standard ? nil : tiers?[tier] }
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -626,6 +701,7 @@ struct ModelRow: View {
                     .contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(isFavorite ? "Remove from favorites" : "Add to favorites")
         }
         .padding(.vertical, 4)
     }
@@ -639,10 +715,11 @@ struct ModelRow: View {
     private func badges(icons: Int) -> some View {
         HStack(spacing: 5) {
             if model.isFree { Badge(text: "Free", color: .white) }
-            else if model.hasVariablePrice { Badge(text: "Varies", color: .white) }
             else if let tierPrice {
                 Badge(text: tierPrice.label, color: .white, systemImage: tier.symbol)
                     .accessibilityLabel("\(tier.title) price \(tierPrice.label)")
+            } else if model.hasVariablePrice {
+                Badge(text: "Varies", color: .white)
             } else {
                 Badge(text: "\(Money.perMillion(model.promptPricePerMillion)) / \(Money.perMillion(model.completionPricePerMillion))", color: .white)
             }

@@ -7,6 +7,8 @@ import SwiftUI
 struct ModelDetailView: View {
     let modelID: String
     let isCurrent: Bool
+    /// The open chat's model, so a tier picked in the menu prices it (not when picking a default).
+    let isChatModel: Bool
     /// Measured from your own replies.
     var yourSpeed: ModelSpeed? = nil
     /// "Use", or "Add" where picking adds a favorite.
@@ -15,7 +17,25 @@ struct ModelDetailView: View {
 
     @Environment(ModelCatalog.self) private var catalog
     @Environment(AppSettings.self) private var settings
+    @Environment(AppModel.self) private var app
     @State private var showAllBenchmarks = false
+
+    private var chatTier: String? {
+        isChatModel ? app.currentConversation.map(\.serviceTier) ?? app.draft.serviceTier : nil
+    }
+    private var chosenTier: ServiceTier { settings.serviceTier(chatTier, model: modelID) }
+
+    /// "This model": the model's own tier, or "default" to follow the one in Settings.
+    private var modelTier: Binding<String> {
+        Binding(get: { settings.modelServiceTiers[modelID] ?? "default" }, set: { value in
+            settings.modelServiceTiers[modelID] = value == "default" ? nil : value
+            // A tier picked in the menu for this chat would hide the change.
+            if isChatModel {
+                if let c = app.currentConversation { c.serviceTier = nil } else { app.draft.serviceTier = nil }
+            }
+            Haptics.selection()
+        })
+    }
 
     var body: some View {
         Group {
@@ -37,6 +57,7 @@ struct ModelDetailView: View {
             List {
                 header(model)
                 priceSection(model)
+                    .task(id: modelID) { if !model.isFree { await catalog.loadTiers(modelID) } }
                 scoresSection(model, peers: peers, benchmarks: benchmarks)
                 DesignArenaSection(scores: model.benchmarks?.designArena ?? [], all: catalog.models.map { $0.benchmarks?.designArena ?? [] })
                 effortSection(model)
@@ -118,9 +139,24 @@ struct ModelDetailView: View {
 
     @ViewBuilder
     private func priceSection(_ model: ORModel) -> some View {
+        let expected = catalog.expectedPrice(model.id, chosen: chosenTier, rules: settings.routingRules,
+                                             routing: settings.modelRouting[model.id])
+        let sold = catalog.tiers(model.id)
         Section {
+            if !model.isFree, let sold, sold.count > 1 {
+                let fallback = ServiceTier(rawValue: settings.defaultServiceTier)?.title ?? "Standard"
+                MenuPickerRow(title: "This model", selection: modelTier,
+                              options: [.init(id: "default", name: "Default (\(fallback))")]
+                                + ServiceTier.allCases.filter { sold[$0] != nil || $0.rawValue == modelTier.wrappedValue }
+                                    .map { .init(id: $0.rawValue, name: $0.title) })
+            }
             if model.isFree {
                 row("Price", "Free")
+            } else if let expected {
+                if chatTier != nil { row("This chat", expected.tier.title) }
+                else if expected.tier != .standard && (sold?.count ?? 0) <= 1 { row("Service tier", expected.tier.title) }
+                row("Input", Money.perMillion(expected.price.prompt))
+                row("Output", Money.perMillion(expected.price.completion))
             } else if model.hasVariablePrice {
                 row("Price", "Depends on the model it picks")
             } else {

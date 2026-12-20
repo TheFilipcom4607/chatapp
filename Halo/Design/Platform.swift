@@ -1,6 +1,7 @@
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
+import Photos
 
 typealias PlatformImage = UIImage
 typealias PlatformColor = UIColor
@@ -131,10 +132,22 @@ enum ImageSaver {
     #endif
 
     /// Saves `item` (shown as `image`) and returns what to tell the user.
-    static func save(_ image: PlatformImage, item: MediaItem) -> String {
+    static func save(_ image: PlatformImage, item: MediaItem) async -> String {
         #if os(iOS)
-        UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
-        return "Saved to Photos"
+        guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else {
+            Haptics.warning()
+            return "Allow Halo to add photos in Settings to save this image."
+        }
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                PHAssetChangeRequest.creationRequestForAsset(from: image)
+            }
+            Haptics.success()
+            return "Saved to Photos"
+        } catch {
+            Haptics.error()
+            return "Couldn’t save image. \(error.localizedDescription)"
+        }
         #else
         let folder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
         let ext = MediaStore.url(for: item).pathExtension
@@ -146,6 +159,7 @@ enum ImageSaver {
         }
         do {
             try FileManager.default.copyItem(at: MediaStore.url(for: item), to: target)
+            Haptics.success()
             return "Saved to Downloads"
         } catch {
             return "Couldn't save: \(error.localizedDescription)"

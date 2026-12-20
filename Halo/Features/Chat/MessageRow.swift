@@ -318,15 +318,17 @@ struct AssistantMessageView: View {
             }
             switch message.status {
             case .failed:
-                if ContextBudget.isOverflowError(message.errorText) {
-                    ErrorCard(text: message.errorText ?? "Something went wrong.", retry: { engine.retry(conversation) },
+                if conversation.orderedMessages.last?.id != message.id {
+                    ErrorCard(text: message.errorText ?? "Something went wrong.")
+                } else if ContextBudget.isOverflowError(message.errorText) {
+                    ErrorCard(text: message.errorText ?? "Something went wrong.", retry: { engine.retry(message, in: conversation) },
                               summarize: {
-                                  if !engine.summarizeAndRetry(conversation) {
+                                  if !engine.summarizeAndRetry(message, in: conversation) {
                                       AppModel.shared.showToast("Nothing earlier to summarize. Try a model with a longer context.")
                                   }
                               })
                 } else {
-                    ErrorCard(text: message.errorText ?? "Something went wrong.") { engine.retry(conversation) }
+                    ErrorCard(text: message.errorText ?? "Something went wrong.", retry: { engine.retry(message, in: conversation) })
                 }
             case .background:
                 HStack(spacing: 10) {
@@ -352,6 +354,7 @@ struct AssistantMessageView: View {
             }
             Button { AppModel.shared.sheet = .details(message.id) } label: { Label("Details", systemImage: "info.circle") }
             Button { engine.regenerate(message, in: conversation) } label: { Label("Regenerate", systemImage: "arrow.clockwise") }
+                .disabled(engine.isBusy(conversation))
         }
     }
 }
@@ -649,7 +652,7 @@ struct SourceRow: View {
 
 struct ErrorCard: View {
     let text: String
-    let retry: () -> Void
+    var retry: (() -> Void)? = nil
     /// Offered when the chat no longer fits the model's context window.
     var summarize: (() -> Void)? = nil
 
@@ -661,21 +664,28 @@ struct ErrorCard: View {
                 Text(text)
                     .font(.subheadline)
                     .foregroundStyle(Theme.textPrimary)
-                HStack(spacing: 8) {
-                    if let summarize {
-                        Button("Summarize and retry", action: summarize)
-                            .buttonStyle(.haloGlass)
-                            .controlSize(.small)
+                if let retry {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { retryButtons(retry) }.fixedSize()
+                        VStack(alignment: .leading, spacing: 8) { retryButtons(retry) }
                     }
-                    Button("Try again", action: retry)
-                        .buttonStyle(.haloGlass)
-                        .controlSize(.small)
                 }
             }
             Spacer(minLength: 0)
         }
         .padding(14)
         .background(Theme.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    @ViewBuilder private func retryButtons(_ retry: @escaping () -> Void) -> some View {
+        if let summarize {
+            Button("Summarize and retry", action: summarize)
+                .buttonStyle(.haloGlass)
+                .controlSize(.small)
+        }
+        Button("Try again", action: retry)
+            .buttonStyle(.haloGlass)
+            .controlSize(.small)
     }
 }
 
@@ -727,6 +737,7 @@ struct MessageFooter: View {
                     engine.regenerate(message, in: conversation)
                 }
                 .hoverHighlight(Circle(), inset: 7)
+                .disabled(engine.isBusy(conversation))
                 .accessibilityLabel("Regenerate")
                 .accessibilityHint("Touch and hold to try another model")
             }

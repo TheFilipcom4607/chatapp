@@ -150,6 +150,19 @@ struct ORModel: Codable, Hashable, Sendable, Identifiable {
         let efforts = reasoning?.supportedEfforts ?? ["high", "medium", "low"]
         return reasoning?.mandatory == true ? efforts.filter { $0 != "none" } : efforts
     }
+
+    /// The composer and request must agree after switching to a model with different levels.
+    func resolvedEffort(_ wanted: String?) -> String? {
+        guard supportsReasoning, let wanted else { return nil }
+        if wanted == "none" { return reasoning?.mandatory == true ? nil : wanted }
+        if reasoning?.supportedEfforts == nil || reasoningEfforts.contains(wanted) { return wanted }
+        let available = reasoningEfforts.filter { $0 != "none" }
+        let scale = ["minimal", "low", "medium", "high", "xhigh", "max"]
+        guard let w = scale.firstIndex(of: wanted) else { return available.first }
+        return available.min { a, b in
+            abs((scale.firstIndex(of: a) ?? 2) - w) < abs((scale.firstIndex(of: b) ?? 2) - w)
+        }
+    }
 }
 
 struct ModelList<T: Decodable & Sendable>: Decodable, Sendable {

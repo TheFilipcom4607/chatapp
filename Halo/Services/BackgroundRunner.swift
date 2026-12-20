@@ -22,12 +22,18 @@ final class BackgroundRunner: NSObject, URLSessionDataDelegate, @unchecked Senda
     struct Job: Codable, Sendable {
         var conversationID: UUID
         var messageID: UUID
+        /// A reply can be handed off several times. Older job files have no attempt id.
+        var attemptID: UUID? = UUID()
         /// Whether the request asked the model for a title tag, which the reader takes out again.
         var titleEnabled: Bool?
         var serviceTier: String?
         var startedAt: Date?
         /// Started while Halo was on screen (or just leaving it), so iOS runs it straight away.
         var startedInForeground: Bool?
+
+        func matches(_ other: Job) -> Bool {
+            messageID == other.messageID && attemptID == other.attemptID
+        }
     }
 
     /// How a job ended.
@@ -62,8 +68,8 @@ final class BackgroundRunner: NSObject, URLSessionDataDelegate, @unchecked Senda
     private var subscribers: [UUID: Subscriber] = [:]
     /// Jobs a live reply has taken; they're left alone by `drainPendingResults` until it lets go.
     private var claimed = Set<UUID>()
-    /// Jobs cancelled here; anything that still arrives for them is dropped.
-    private var cancelled = Set<UUID>()
+    /// Cached while streaming so a late callback can be checked without reading disk per chunk.
+    private var attempts: [UUID: Job] = [:]
 
     private lazy var session: URLSession = {
         let config = URLSessionConfiguration.background(withIdentifier: Self.identifier)
@@ -92,8 +98,10 @@ final class BackgroundRunner: NSObject, URLSessionDataDelegate, @unchecked Senda
         // the phone to charge) have no reply to land in any more: stop them, and drop their old results.
         session.getAllTasks { tasks in
             for task in tasks {
-                guard let id = Self.messageID(of: task) else { task.cancel(); continue }
-                if !FileManager.default.fileExists(atPath: Self.file("job", id).path) { task.cancel() }
+                guard let job = Self.job(of: task), self.lock.withLock({ self.isCurrent(job) }) else {
+                    task.cancel()
+                    continue
+                }
             }
         }
         let files = (try? FileManager.default.contentsOfDirectory(at: Self.workDir, includingPropertiesForKeys: nil)) ?? []
@@ -106,14 +114,14 @@ final class BackgroundRunner: NSObject, URLSessionDataDelegate, @unchecked Senda
 
     func enqueue(_ request: URLRequest, body: Data, job: Job) throws {
         let id = job.messageID
-        lock.lock()
-        cancelled.remove(id)
-        lock.unlock()
-        for kind in ["sse", "end"] { try? FileManager.default.removeItem(at: Self.file(kind, id)) }
         let bodyFile = Self.file("req", id)
-        try body.write(to: bodyFile, options: .atomic)
         let encoded = try JSONEncoder().encode(job)
-        try encoded.write(to: Self.file("job", id), options: .atomic)
+        try body.write(to: bodyFile, options: .atomic)
+        try lock.withLock {
+            for kind in ["sse", "end"] { try? FileManager.default.removeItem(at: Self.file(kind, id)) }
+            try encoded.write(to: Self.file("job", id), options: .atomic)
+            attempts[id] = job
+        }
         let task = session.uploadTask(with: request, fromFile: bodyFile)
         task.taskDescription = String(decoding: encoded, as: UTF8.self)
         task.resume()
@@ -136,7 +144,7 @@ final class BackgroundRunner: NSObject, URLSessionDataDelegate, @unchecked Senda
         if let ending = ending(for: id) { return .finished(ending) }
         guard let job = job(for: id) else { return .missing(hadJob: false) }
         let tasks = await session.allTasks
-        if let task = tasks.first(where: { Self.messageID(of: $0) == id }), task.state == .running || task.state == .suspended {
+        if let task = tasks.first(where: { Self.job(of: $0)?.matches(job) == true }), task.state == .running || task.state == .suspended {
             let saved = (try? FileManager.default.attributesOfItem(atPath: Self.file("sse", id).path)[.size] as? NSNumber)?.int64Value ?? 0
             return .running(job, bytes: max(task.countOfBytesReceived, saved))
         }
@@ -149,16 +157,15 @@ final class BackgroundRunner: NSObject, URLSessionDataDelegate, @unchecked Senda
     /// (or no longer wanted).
     func discard(_ id: UUID) {
         lock.lock()
-        let hadJob = hasJob(id)
-        if hadJob { cancelled.insert(id) }
+        let discarded = attempts.removeValue(forKey: id) ?? job(for: id)
         claimed.remove(id)
         let subscriber = subscribers.removeValue(forKey: id)
         for kind in ["req", "job", "sse", "end"] { try? FileManager.default.removeItem(at: Self.file(kind, id)) }
         lock.unlock()
         subscriber?.close()
-        guard hadJob else { return }
+        guard let job = discarded else { return }
         session.getAllTasks { tasks in
-            tasks.filter { Self.messageID(of: $0) == id }.forEach { $0.cancel() }
+            tasks.filter { Self.job(of: $0)?.matches(job) == true }.forEach { $0.cancel() }
         }
     }
 
@@ -255,16 +262,24 @@ final class BackgroundRunner: NSObject, URLSessionDataDelegate, @unchecked Senda
 
     // MARK: URLSession delegate
 
-    private static func messageID(of task: URLSessionTask) -> UUID? {
-        guard let desc = task.taskDescription, let job = try? JSONDecoder().decode(Job.self, from: Data(desc.utf8)) else { return nil }
-        return job.messageID
+    private static func job(of task: URLSessionTask) -> Job? {
+        guard let desc = task.taskDescription else { return nil }
+        return try? JSONDecoder().decode(Job.self, from: Data(desc.utf8))
+    }
+
+    /// Called under the lock. After a relaunch the job file identifies the active attempt.
+    private func isCurrent(_ candidate: Job) -> Bool {
+        let id = candidate.messageID
+        if attempts[id] == nil { attempts[id] = job(for: id) }
+        return attempts[id]?.matches(candidate) == true
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        guard let id = Self.messageID(of: dataTask) else { return }
+        guard let job = Self.job(of: dataTask) else { return }
+        let id = job.messageID
         lock.lock()
         defer { lock.unlock() }
-        guard !cancelled.contains(id), hasJob(id) else { return }
+        guard isCurrent(job) else { return }
         let url = Self.file("sse", id)
         if let handle = try? FileHandle(forWritingTo: url) {
             _ = try? handle.seekToEnd()
@@ -277,9 +292,10 @@ final class BackgroundRunner: NSObject, URLSessionDataDelegate, @unchecked Senda
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        guard let id = Self.messageID(of: task) else { return }
+        guard let job = Self.job(of: task) else { return }
+        let id = job.messageID
         lock.lock()
-        guard cancelled.remove(id) == nil, hasJob(id) else {
+        guard isCurrent(job) else {
             lock.unlock()
             return
         }

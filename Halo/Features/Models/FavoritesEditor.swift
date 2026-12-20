@@ -253,7 +253,7 @@ struct StarterModelsView: View {
         if let defaultID {
             settings.defaultModelID = defaultID
             // The new chat waiting on screen was set up with the old default.
-            if app.currentConversation == nil { app.draft.modelID = defaultID }
+            if app.currentConversation == nil { app.draft.switchModel(to: defaultID) }
         }
         Haptics.success()
         dismiss()

@@ -43,7 +43,7 @@ struct HomeView: View {
         if model.isFree { return "free · \(TokenFormat.short(model.contextLength)) ctx" }
         if model.hasVariablePrice { return "price varies · \(TokenFormat.short(model.contextLength)) ctx" }
         // The same price as the model menu: the tier and provider this chat will actually use.
-        if let expected = catalog.expectedPrice(model.id, chosen: settings.serviceTier(app.draft.serviceTier),
+        if let expected = catalog.expectedPrice(model.id, chosen: settings.serviceTier(app.draft.serviceTier, model: model.id),
                                                 rules: settings.routingRules, routing: settings.modelRouting[model.id]) {
             let tail = expected.tier == .standard ? "\(TokenFormat.short(model.contextLength)) ctx" : expected.tier.title.lowercased()
             return "\(Money.perMillion(expected.price.prompt))/M in · \(Money.perMillion(expected.price.completion))/M out · \(tail)"

@@ -19,6 +19,22 @@ struct ChatDraft {
     var searchDepth: SearchDepth = .standard
     var reasoningEffort: String?
     var serviceTier: String?
+
+    /// A tier picked in the menu was for the old model; the new one gets its own from Settings.
+    mutating func switchModel(to id: String) {
+        guard id != modelID else { return }
+        modelID = id
+        serviceTier = nil
+    }
+}
+
+extension Conversation {
+    /// A tier picked in the menu was for the old model; the new one gets its own from Settings.
+    func switchModel(to id: String) {
+        guard id != modelID else { return }
+        modelID = id
+        serviceTier = nil
+    }
 }
 
 enum SheetRoute: Identifiable {

@@ -277,7 +277,7 @@ struct ApprovalCard: View {
                         .background(Theme.accent, in: Capsule())
                 }
                 .buttonStyle(.plain)
-                .disabled(params.prompt.trimmingCharacters(in: .whitespaces).isEmpty)
+                .disabled(params.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
         .padding(16)
@@ -314,7 +314,7 @@ struct ApprovalCard: View {
         let common = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "4:5", "5:4", "21:9"]
         let ratios = common.filter(offered.contains) + offered.filter { !common.contains($0) }
         return VStack(alignment: .leading, spacing: 10) {
-            ChipPicker(title: "Shape", options: Array(ratios.prefix(9)), selection: Binding(get: { params.aspectRatio ?? "1:1" }, set: { params.aspectRatio = $0 }))
+            ChipPicker(title: "Shape", options: ratios, selection: Binding(get: { params.aspectRatio ?? "1:1" }, set: { params.aspectRatio = $0 }))
             if let info, info.aspectRatios.isEmpty {
                 Text("This model doesn't publish its settings, so these sizes are common ones and may not all work.")
                     .font(.caption)
@@ -328,19 +328,19 @@ struct ApprovalCard: View {
                 ChipPicker(title: "Quality", options: info.qualities, selection: Binding(get: { params.quality ?? fallback }, set: { params.quality = $0 }),
                            label: ImageQuality.label)
             }
-            // Most models make one image per request.
+            #if os(macOS)
             if let most = info.map({ min($0.maxCount, 4) }), most > 1 {
-                #if os(macOS)
                 // Chips like Shape and Quality above: the Mac's stepper is a tiny control that
                 // squeezed against its label.
                 ChipPicker(title: "Images", options: (1...most).map(String.init),
                            selection: Binding(get: { String(params.count ?? 1) }, set: { params.count = Int($0) ?? 1 }))
-                #else
-                Stepper(value: Binding(get: { params.count ?? 1 }, set: { params.count = $0 }), in: 1...most) {
-                    Text("\(params.count ?? 1) image\((params.count ?? 1) == 1 ? "" : "s")").font(.subheadline)
-                }
-                #endif
             }
+            #else
+            // The executor repeats single-image calls, so the total must always be visible before approval.
+            Stepper(value: Binding(get: { params.count ?? 1 }, set: { params.count = $0 }), in: 1...4) {
+                Text("\(params.count ?? 1) image\((params.count ?? 1) == 1 ? "" : "s")").font(.subheadline)
+            }
+            #endif
             if info?.supportsTransparency == true {
                 Toggle(isOn: Binding(get: { params.background == "transparent" }, set: { params.background = $0 ? "transparent" : nil })) {
                     Text("Transparent background").font(.subheadline)
@@ -365,7 +365,9 @@ struct ApprovalCard: View {
         if let cur = params.resolution, !info.resolutions.contains(cur) {
             params.resolution = info.resolutions.isEmpty ? nil : (info.resolutions.contains("1K") ? "1K" : info.resolutions.first)
         }
+        #if os(macOS)
         if let n = params.count, n > info.maxCount { params.count = info.maxCount }
+        #endif
         if !info.qualities.contains(params.quality ?? "") { params.quality = ImageQuality.defaultValue(for: info) }
         if !info.supportsTransparency { params.background = nil }
         params.stream = info.streams ? (params.stream ?? true) : nil
@@ -378,11 +380,11 @@ struct ApprovalCard: View {
         let resolutions = info?.supportedResolutions.flatMap { $0.isEmpty ? nil : $0 } ?? ["720p", "1080p"]
         let ratios = info?.supportedAspectRatios.flatMap { $0.isEmpty ? nil : $0 } ?? ["16:9", "9:16", "1:1"]
         return VStack(alignment: .leading, spacing: 10) {
-            ChipPicker(title: "Length", options: Array(durations.prefix(10)).map { "\($0)s" },
+            ChipPicker(title: "Length", options: durations.map { "\($0)s" },
                        selection: Binding(get: { "\(params.duration ?? durations.first ?? 6)s" },
                                           set: { params.duration = Int($0.dropLast()) }))
             ChipPicker(title: "Size", options: resolutions, selection: Binding(get: { params.resolution ?? resolutions.first! }, set: { params.resolution = $0 }))
-            ChipPicker(title: "Shape", options: Array(ratios.prefix(6)), selection: Binding(get: { params.aspectRatio ?? ratios.first! }, set: { params.aspectRatio = $0 }))
+            ChipPicker(title: "Shape", options: ratios, selection: Binding(get: { params.aspectRatio ?? ratios.first! }, set: { params.aspectRatio = $0 }))
             if info?.generateAudio == true {
                 Toggle(isOn: Binding(get: { params.generateAudio ?? true }, set: { params.generateAudio = $0 })) {
                     Text("With audio").font(.subheadline)
@@ -410,12 +412,15 @@ struct ApprovalCard: View {
             estimate = catalog.videoModel(params.model)?.estimatedCost(seconds: params.duration ?? 6, resolution: params.resolution,
                                                                        audio: params.generateAudio ?? false)
         } else {
-            if let per = await catalog.imagePrice(params.model) {
+            estimate = nil
+            let price = await catalog.imagePrice(params.model)
+            guard !Task.isCancelled else { return }
+            if let per = price {
                 // Only a token-billed price moves with quality; a per-image price is what it is.
                 let q = catalog.imagePriceQuality(params.model).map { ImageQuality.costFactor(params.quality, base: $0) } ?? (factor: 1, atLeast: false)
                 estimate = per * q.factor * Double(params.count ?? 1)
                 estimateIsFloor = q.atLeast
-            } else { estimate = nil }
+            }
         }
     }
 }
@@ -454,15 +459,17 @@ struct ChipPicker: View {
                                     }
                             }
                             .buttonStyle(.plain)
+                            .accessibilityAddTraits(selection == option ? .isSelected : [])
                             .id(option)
                         }
                     }
                 }
                 .horizontalScrollFade()
-                .task {
+                .task(id: options) {
                     // A beat after it shows: the chat lays the card out more than once as it scrolls
                     // to the bottom, and a scroll made during that is lost.
                     try? await Task.sleep(for: .milliseconds(250))
+                    guard !Task.isCancelled else { return }
                     proxy.scrollTo(selection, anchor: .center)
                 }
                 .onChange(of: selection) { _, new in withAnimation(Motion.snappy) { proxy.scrollTo(new, anchor: .center) } }
@@ -854,8 +861,10 @@ struct ImageGrid: View {
                         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.hairline))
                         .onTapGesture { app.viewingImage = item }
+                        .accessibilityLabel(item.prompt ?? "Generated image")
+                        .accessibilityAddTraits(.isButton)
                         .contextMenu {
-                            Button { app.showToast(ImageSaver.save(img, item: item)); Haptics.success() } label: {
+                            Button { Task { app.showToast(await ImageSaver.save(img, item: item)) } } label: {
                                 Label(ImageSaver.actionTitle, systemImage: "square.and.arrow.down")
                             }
                             Button { Clipboard.copy(img); Haptics.success() } label: { Label("Copy", systemImage: "doc.on.doc") }

@@ -29,6 +29,42 @@ final class ChatPolishTests: XCTestCase {
         return m
     }
 
+    func testRetryCannotDiscardANewerReply() throws {
+        let c = Conversation(modelID: "m")
+        context.insert(c)
+        append(.user, "First", to: c)
+        let failure = append(.assistant, "", to: c, status: .failed)
+        append(.user, "Second", to: c)
+        let answer = append(.assistant, "Keep this", to: c)
+        try context.save()
+        let client = OpenRouterClient(keyProvider: { nil })
+        let engine = ChatEngine(client: client, catalog: ModelCatalog(client: client), settings: AppSettings(),
+                                account: AccountStore(client: client), context: context)
+        engine.retry(failure, in: c)
+        XCTAssertEqual(c.orderedMessages.last?.id, answer.id)
+        XCTAssertFalse(engine.isBusy(c))
+        XCTAssertFalse(engine.summarizeAndRetry(failure, in: c))
+        XCTAssertEqual(c.messages.count, 4)
+    }
+
+    func testSummaryStopsBeforeRetriedQuestionAndItsToolResults() throws {
+        let c = Conversation(modelID: "m")
+        context.insert(c)
+        append(.user, "earlier question", to: c)
+        append(.assistant, "earlier answer", to: c)
+        let question = append(.user, "draw a fox", to: c)
+        append(.assistant, "drawing now", to: c)
+        append(.tool, "generated", to: c, tool: .done)
+        let builder = RequestBuilder(conversation: c, persona: nil, settings: AppSettings(),
+                                     catalog: ModelCatalog(client: OpenRouterClient(keyProvider: { nil })),
+                                     artifacts: [], includeTitleInstruction: false)
+        let request = builder.buildSummaryRequest(excluding: question.id)
+        let body = String(decoding: try JSONEncoder().encode(request.messages), as: UTF8.self)
+        XCTAssertTrue(body.contains("earlier answer"))
+        XCTAssertFalse(body.contains("draw a fox"))
+        XCTAssertFalse(body.contains("drawing now"))
+    }
+
     // MARK: Search mode
 
     func testOlderChatsAndPersonasReadTheirSearchMode() {

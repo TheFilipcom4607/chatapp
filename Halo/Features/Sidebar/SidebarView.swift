@@ -14,6 +14,7 @@ struct SidebarView: View {
     /// The row under the Mac's pointer, which gets a faint highlight.
     @State private var hoveredID: UUID?
     @State private var query = ""
+    @State private var searchedQuery = ""
     @State private var hits: [ChatSearch.Hit] = []
     @FocusState private var searchFocused: Bool
     #if os(macOS)
@@ -42,10 +43,11 @@ struct SidebarView: View {
             header
             searchField
             if !isSearching && !searchFocused { personaList }
+            let results = query == searchedQuery ? hits : []
             List {
                 if isSearching {
                     let byID = Dictionary(conversations.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-                    ForEach(hits) { hit in
+                    ForEach(results) { hit in
                         if let conversation = byID[hit.id] { row(conversation, hit: hit) }
                     }
                 } else {
@@ -79,13 +81,13 @@ struct SidebarView: View {
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.immediately)
             .overlay {
-                if isSearching && hits.isEmpty {
+                if isSearching && searchedQuery == query && results.isEmpty {
                     VStack(spacing: 8) {
                         Image(systemName: "magnifyingglass").font(.largeTitle)
                         Text("No chats match “\(query)”").font(.subheadline)
                     }
                     .foregroundStyle(Theme.textTertiary)
-                } else if !isSearching && visible.isEmpty {
+                } else if !isSearching && conversations.isEmpty {
                     VStack(spacing: 8) {
                         Image(systemName: "bubble.left.and.text.bubble.right").font(.largeTitle)
                         Text("Your chats will appear here").font(.subheadline)
@@ -98,10 +100,15 @@ struct SidebarView: View {
         .background(Theme.elevated.ignoresSafeArea())
         .animation(Motion.snappy, value: isSearching || searchFocused)
         .task(id: query) {
+            searchedQuery = ""
             guard isSearching else { hits = []; return }
             try? await Task.sleep(nanoseconds: 180_000_000)   // let typing settle
             guard !Task.isCancelled else { return }
             hits = ChatSearch.run(query, conversations: conversations, context: app.context)
+            searchedQuery = query
+        }
+        .onChange(of: conversations.count) { _, _ in
+            if isSearching { hits = ChatSearch.run(query, conversations: conversations, context: app.context) }
         }
         .onChange(of: app.sidebarOpen) { _, open in
             if !open { searchFocused = false }
@@ -110,9 +117,16 @@ struct SidebarView: View {
         .alert("Rename chat", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Title", text: $renameText)
             Button("Save") {
-                if let renaming { renaming.title = renameText; renaming.titleIsSet = true; try? app.context.save(); Haptics.selection() }
+                if let renaming {
+                    renaming.title = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
+                    renaming.titleIsSet = true
+                    try? app.context.save()
+                    if isSearching { hits = ChatSearch.run(query, conversations: conversations, context: app.context) }
+                    Haptics.selection()
+                }
                 renaming = nil
             }
+            .disabled(renameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             Button("Cancel", role: .cancel) { renaming = nil }
         }
         .confirmDeletion(of: $deleting)
@@ -344,6 +358,7 @@ struct SidebarView: View {
             }
             .buttonStyle(.haloGlass)
             .buttonBorderShape(.circle)
+            .accessibilityLabel("New chat")
         }
         .padding(.horizontal, 18)
         .padding(.top, 8)
@@ -522,6 +537,7 @@ struct SidebarView: View {
             }
             .buttonStyle(.haloGlass)
             .buttonBorderShape(.circle)
+            .accessibilityLabel("Settings")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

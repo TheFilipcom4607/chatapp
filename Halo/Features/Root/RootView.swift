@@ -130,7 +130,9 @@ struct MainView: View {
             ZStack(alignment: .leading) {
                 SidebarView()
                     .frame(width: width)
-                    .offset(x: -width * 0.25 * (1 - progress))
+                    .accessibilityHidden(!app.sidebarOpen)
+                    .allowsHitTesting(app.sidebarOpen)
+                    .offset(x: -width * (1 - progress))
                     .opacity(0.4 + 0.6 * progress)
 
                 ChatContainer()
@@ -150,12 +152,15 @@ struct MainView: View {
                     }
                     .scaleEffect(1 - 0.04 * progress, anchor: .leading)
                     .offset(x: offset)
+                    .accessibilityHidden(app.sidebarOpen)
                     .allowsHitTesting(!app.sidebarOpen || isDragging)
                     .overlay(alignment: .leading) {
                         if app.sidebarOpen {
                             Color.clear.contentShape(Rectangle())
                                 .frame(width: geo.size.width)
                                 .offset(x: offset)
+                                .accessibilityLabel("Close chats")
+                                .accessibilityAddTraits(.isButton)
                                 .onTapGesture { withAnimation(Motion.smooth) { app.sidebarOpen = false } }
                         }
                     }

@@ -8,6 +8,7 @@ struct Composer: View {
     @Environment(AppModel.self) private var app
     @Environment(ChatEngine.self) private var engine
     @Environment(ModelCatalog.self) private var catalog
+    @Environment(\.scenePhase) private var scenePhase
     @State private var text = ""
     @State private var attachments: [MediaItem] = []
     @State private var showPhotos = false
@@ -26,12 +27,11 @@ struct Composer: View {
     private var searchDepth: SearchDepth { conversation?.searchDepth ?? app.draft.searchDepth }
     // A chat's own nil means "Default"; don't fall through to the draft's choice.
     private var effort: String? { conversation.map(\.reasoningEffort) ?? app.draft.reasoningEffort }
-    private var persona: Persona? { app.persona(id: conversation?.personaID ?? app.draft.personaID) }
+    private var persona: Persona? { app.persona(id: conversation.map(\.personaID) ?? app.draft.personaID) }
     private var personaName: String { persona?.name ?? "Halo" }
     /// What "Default" sends: the persona's level, else whatever the model does on its own.
     private var defaultEffort: String? {
-        if let e = persona?.reasoningEffort, model?.reasoningEfforts.contains(e) == true { return e }
-        return model?.reasoning?.defaultEffort
+        model?.resolvedEffort(persona?.reasoningEffort) ?? model?.reasoning?.defaultEffort
     }
     /// Attachments the chosen model can't take in; they're sent as a note so it can say so.
     private var unreadableNote: String? {
@@ -47,7 +47,7 @@ struct Composer: View {
     }
 
     private var canSend: Bool {
-        !isBusy && (!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attachments.isEmpty)
+        !isBusy && photoItems.isEmpty && (!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attachments.isEmpty)
     }
 
     var body: some View {
@@ -68,6 +68,7 @@ struct Composer: View {
                                             .symbolRenderingMode(.palette)
                                             .foregroundStyle(.white, .black.opacity(0.6))
                                     }
+                                    .accessibilityLabel("Remove \(item.originalName ?? item.kind.rawValue)")
                                     .offset(x: 6, y: -6)
                                 }
                         }
@@ -107,13 +108,16 @@ struct Composer: View {
 
                     HStack(spacing: 8) {
                         attachMenu
-                        SearchMenu(selection: searchMode, depth: searchDepth,
-                                   price: { app.settings.searchConfig(depth: $0, personaEngine: persona?.searchEngine)
-                                       .estimatedCostPerSearch(model: model) },
-                                   onSelect: { setSearch($0) }, onDepth: { setSearchDepth($0) })
+                            .disabled(!photoItems.isEmpty)
+                        if ToolCapability.effective(persona?.capabilities, disabled: app.settings.disabledTools).contains(.search) {
+                            SearchMenu(selection: searchMode, depth: searchDepth,
+                                       price: { app.settings.searchConfig(depth: $0, personaEngine: persona?.searchEngine)
+                                           .estimatedCostPerSearch(model: model) },
+                                       onSelect: { setSearch($0) }, onDepth: { setSearchDepth($0) })
+                        }
                         if let model, model.supportsReasoning, !model.reasoningEfforts.isEmpty {
                             EffortMenu(efforts: model.reasoningEfforts, defaultEffort: defaultEffort,
-                                       selection: effort, scores: catalog.effortScores(for: model)) { setEffort($0) }
+                                       selection: model.resolvedEffort(effort), scores: catalog.effortScores(for: model)) { setEffort($0) }
                         }
                         #if os(macOS)
                         CompareMenu(modelID: modelID)
@@ -133,7 +137,14 @@ struct Composer: View {
         .animation(Motion.snappy, value: attachments.count)
         .animation(Motion.snappy, value: isBusy)
         .photosPicker(isPresented: $showPhotos, selection: $photoItems, maxSelectionCount: 6, matching: .images)
-        .onChange(of: photoItems) { _, items in loadPhotos(items) }
+        .task(id: photoItems) { await loadPhotos(photoItems) }
+        .onDisappear { dictation.stop() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { dictation.stop() }
+        }
+        .onChange(of: app.sidebarOpen) { _, open in
+            if open { dictation.stop() }
+        }
         .fileImporter(isPresented: $showFiles, allowedContentTypes: [.pdf, .plainText, .sourceCode, .json, .commaSeparatedText, .image, .audio, .data],
                       allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { importFiles(urls) }
@@ -177,7 +188,8 @@ struct Composer: View {
         .onChange(of: attachments.map(\.id)) { _, _ in saveDraft() }
         .onChange(of: app.composerFocusTick) { _, _ in
             if let prefill = app.composerPrefill {
-                text = prefill
+                dictation.stop()
+                text = text.isEmpty ? prefill : text + "\n" + prefill
                 app.composerPrefill = nil
             }
             focused = true
@@ -203,6 +215,7 @@ struct Composer: View {
                 .glassEffect(.regular, in: .circle)
         }
         .foregroundStyle(Theme.textPrimary)
+        .accessibilityLabel("Attach photos or files")
     }
 
     private var micButton: some View {
@@ -221,6 +234,7 @@ struct Composer: View {
         }
         .buttonStyle(.plain)
         .animation(.easeOut(duration: 0.1), value: dictation.level)
+        .accessibilityLabel(dictation.isRecording ? "Stop dictation" : "Dictate message")
     }
 
     private var sendButton: some View {
@@ -240,6 +254,10 @@ struct Composer: View {
                 .glassEffectID("send", in: glass)
                 // The Mac's own "stop": ⌘. ends the reply, the thinking or the running tool at once.
                 .keyboardShortcut(".", modifiers: .command)
+            } else if !photoItems.isEmpty {
+                ProgressView()
+                    .frame(width: ComposerMetrics.control, height: ComposerMetrics.control)
+                    .accessibilityLabel("Loading photos")
             } else {
                 Button(action: send) {
                     Image(systemName: "arrow.up")
@@ -249,6 +267,7 @@ struct Composer: View {
                         .background(Circle().fill(canSend ? Theme.corona : Theme.fillStrong))
                         .shadow(color: Theme.corona.opacity(canSend ? 0.35 : 0), radius: 8)
                 }
+                .accessibilityLabel("Send message")
                 .disabled(!canSend)
                 .glassEffectID("send", in: glass)
                 .keyboardShortcut(.return, modifiers: .command)
@@ -261,7 +280,8 @@ struct Composer: View {
     // MARK: Actions
 
     private func send() {
-        if dictation.isRecording { dictation.stop() }
+        guard canSend else { return }
+        dictation.stop()
         let message = text
         let media = attachments
         text = ""
@@ -295,25 +315,24 @@ struct Composer: View {
         if let conversation { conversation.reasoningEffort = value } else { app.draft.reasoningEffort = value }
     }
 
-    private func loadPhotos(_ items: [PhotosPickerItem]) {
+    private func loadPhotos(_ items: [PhotosPickerItem]) async {
         guard !items.isEmpty else { return }
-        Task {
-            var failed = 0
-            for item in items {
-                if let data = try? await item.loadTransferable(type: Data.self), let image = PlatformImage(data: data),
-                   let jpeg = ImageDownscaler.jpegData(from: image),
-                   let saved = try? MediaStore.save(jpeg, kind: .image, mimeType: "image/jpeg", ext: "jpg", originalName: "Photo") {
-                    withAnimation(Motion.snappy) { attachments.append(saved) }
-                    Haptics.tap()
-                } else {
-                    failed += 1
-                }
+        var failed = 0
+        for item in items {
+            let data = try? await item.loadTransferable(type: Data.self)
+            guard !Task.isCancelled else { return }
+            if let data, let image = PlatformImage(data: data), let jpeg = ImageDownscaler.jpegData(from: image),
+               let saved = try? MediaStore.save(jpeg, kind: .image, mimeType: "image/jpeg", ext: "jpg", originalName: "Photo") {
+                withAnimation(Motion.snappy) { attachments.append(saved) }
+                Haptics.tap()
+            } else {
+                failed += 1
             }
-            photoItems = []
-            if failed > 0 {
-                Haptics.warning()
-                app.showToast(failed == 1 ? "Couldn't load a photo" : "Couldn't load \(failed) photos")
-            }
+        }
+        photoItems = []
+        if failed > 0 {
+            Haptics.warning()
+            app.showToast(failed == 1 ? "Couldn't load a photo" : "Couldn't load \(failed) photos")
         }
     }
 

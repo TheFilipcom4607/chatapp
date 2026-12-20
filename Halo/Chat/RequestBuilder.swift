@@ -37,7 +37,9 @@ struct RequestBuilder {
         let model = catalog.model(modelID)
         let toolsSupported = model?.supportsTools ?? true
         // Only what follows the latest summary is sent; the summary goes in the system prompt.
-        let (summary, history) = ContextBudget.liveHistory(conversation.orderedMessages.filter { $0.id != excludedID })
+        // A summary stops before the question being retried, including any tools it already ran.
+        let prior = conversation.orderedMessages.prefix { $0.id != excludedID }
+        let (summary, history) = ContextBudget.liveHistory(Array(prior))
         var messages: [ChatMessage] = [.system(systemPrompt(toolsSupported: toolsSupported, summary: summary))]
         var hasPDF = false
 
@@ -93,11 +95,11 @@ struct RequestBuilder {
         }
 
         var request = ChatRequest(model: modelID, messages: messages)
-        let requestedTier = settings.serviceTier(conversation.serviceTier)
+        let requestedTier = settings.serviceTier(conversation.serviceTier, model: modelID)
         request.serviceTier = requestedTier.requestValue
         let routingTier = requestedTier.resolved(in: catalog.tiers(modelID))
         // Not the reply being written (it's on the branch already, with no provider yet).
-        let lastProvider = conversation.orderedMessages.last { $0.role == .assistant && $0.id != excludedID && $0.provider != nil }?.provider
+        let lastProvider = prior.last { $0.role == .assistant && $0.provider != nil }?.provider
         request.provider = settings.routingRules.preferences(
             for: modelID, endpoints: catalog.endpoints[modelID], model: settings.modelRouting[modelID],
             lastProvider: lastProvider, tier: routingTier)
@@ -118,14 +120,8 @@ struct RequestBuilder {
             // Models without tool support can still search via the (legacy) web plugin.
             request.plugins = [search.pluginParameters]
         }
-        if let effort = conversation.reasoningEffort ?? persona?.reasoningEffort, let model, model.supportsReasoning {
-            if effort == "none" {
-                if model.reasoning?.mandatory != true { request.reasoning = ReasoningConfig(effort: "none") }
-            } else if model.reasoningEfforts.contains(effort) || model.reasoning?.supportedEfforts == nil {
-                request.reasoning = ReasoningConfig(effort: effort)
-            } else if let fallback = closestEffort(effort, in: model.reasoningEfforts) {
-                request.reasoning = ReasoningConfig(effort: fallback)
-            }
+        if let effort = model?.resolvedEffort(conversation.reasoningEffort ?? persona?.reasoningEffort) {
+            request.reasoning = ReasoningConfig(effort: effort)
         }
         if hasPDF {
             var engine = settings.pdfEngine
@@ -157,14 +153,6 @@ struct RequestBuilder {
         // If the chat already overflows, let OpenRouter trim the middle rather than fail.
         request.transforms = ["middle-out"]
         return request
-    }
-
-    private func closestEffort(_ wanted: String, in available: [String]) -> String? {
-        let scale = ["minimal", "low", "medium", "high", "xhigh", "max"]
-        guard let w = scale.firstIndex(of: wanted) else { return available.first }
-        return available.min { a, b in
-            abs((scale.firstIndex(of: a) ?? 2) - w) < abs((scale.firstIndex(of: b) ?? 2) - w)
-        }
     }
 
     /// Models that require each tool call in the history to carry their own thought signature.
