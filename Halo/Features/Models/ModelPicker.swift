@@ -37,10 +37,7 @@ struct ModelPickerButton: View {
         guard let t = catalog.tiers(currentID), t.count > 1 else { return nil }
         return t
     }
-    /// The chat's tier as it will actually be served: one the model doesn't offer runs as Standard.
-    private var tier: ServiceTier {
-        tiers?[chosenTier] != nil ? chosenTier : .standard
-    }
+    private var tier: ServiceTier { chosenTier.resolved(in: tiers) }
 
     /// The tier the chat asks for, whether or not the current model sells it.
     private var chosenTier: ServiceTier { settings.serviceTier(conversation.map(\.serviceTier) ?? app.draft.serviceTier) }
@@ -459,11 +456,12 @@ struct ModelBrowserView: View {
     }
 
     private func row(_ model: ORModel, reasons: [ModelRanking.Reason] = []) -> some View {
-        ModelRow(model: model, isSelected: model.id == currentID,
+        let tiers = catalog.tiers(model.id)
+        return ModelRow(model: model, isSelected: model.id == currentID,
                  isFavorite: settings.favoriteModelIDs.contains(model.id),
                  isDefault: model.id == settings.defaultModelID, isNew: newIDs.contains(model.id),
                  reasons: reasons, speed: speeds[model.id],
-                 tier: tier, tiers: catalog.tiers(model.id), showsCoding: sort == .coding) {
+                 tier: tier.resolved(in: tiers), tiers: tiers, showsCoding: sort == .coding) {
             settings.toggleFavorite(model.id)
             Haptics.selection()
         }
@@ -577,7 +575,7 @@ struct ModelRow: View {
     /// Why it's a top pick, when it is one.
     var reasons: [ModelRanking.Reason] = []
     var speed: ModelSpeed? = nil
-    /// The tier you'd use: its price is shown when the model sells it, else the Standard price.
+    /// The first available tier for this model.
     var tier: ServiceTier = .standard
     var tiers: [ServiceTier: TierPrice]? = nil
     /// Show the coding score instead of intelligence, when the list is ranked by it.

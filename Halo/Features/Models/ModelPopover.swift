@@ -96,7 +96,7 @@ struct ModelPopover: View {
             .labelsHidden()
             .fixedSize()
             Spacer(minLength: 8)
-            Text(tier.menuTitle(tiers[tier]).replacingOccurrences(of: "\(tier.title) · ", with: ""))
+            Text(tiers[tier]?.label ?? "")
                 .font(.readout(.caption))
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)

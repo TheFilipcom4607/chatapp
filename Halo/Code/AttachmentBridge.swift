@@ -42,6 +42,22 @@ enum AttachmentBridge {
         return out
     }
 
+    /// Why the chat's text attachments aren't all in `files(in:)`: each skipped name and why.
+    /// A run's result shows this, so an empty mount is explained instead of a silent dead end.
+    static func skipped(_ files: [SandboxFile], in conversation: Conversation) -> [String] {
+        let mounted = Set(files.map(\.name))
+        var out: [String] = []
+        for (name, item) in entries(in: conversation) where item.kind == .text && !mounted.contains(name) {
+            if let data = MediaStore.data(for: item) {
+                let size = ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file)
+                out.append("\(name): too large to mount (\(size))")
+            } else {
+                out.append("\(name): file missing from storage")
+            }
+        }
+        return out
+    }
+
     #if os(macOS)
     /// The workspace a `run_command` shell starts in, with the chat's attachments linked in under
     /// their names so `ls` shows them the way the user named them. Writes stay in the workspace.

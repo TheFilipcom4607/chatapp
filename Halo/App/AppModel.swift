@@ -285,11 +285,12 @@ final class AppModel {
         settings.didAddQuizzes = true
     }
 
-    /// Gives the built-in Halo the current prompt, unless the user has written their own.
+    /// Gives the built-in personas the current prompts, unless the user has written their own.
     private func updateHaloPrompt() {
-        let stale = personas.filter { $0.isBuiltin && DefaultPersonas.oldHaloPrompts.contains($0.systemPrompt) }
+        let replaced = DefaultPersonas.replacedPrompts
+        let stale = personas.filter { $0.isBuiltin && replaced[$0.systemPrompt] != nil }
         guard !stale.isEmpty else { return }
-        for p in stale { p.systemPrompt = DefaultPersonas.haloPrompt }
+        for p in stale { p.systemPrompt = replaced[p.systemPrompt]! }
         try? context.save()
     }
 

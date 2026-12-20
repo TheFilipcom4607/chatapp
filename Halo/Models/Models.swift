@@ -87,7 +87,7 @@ final class Message {
     var mediaData: Data?
     var modelID: String?
     var provider: String?
-    /// The tier that served the reply, as the response reported it ("default", "flex", "priority").
+    /// The tier that served the reply, as reported by OpenRouter.
     var serviceTier: String?
     var generationID: String?
     var usageData: Data?

@@ -124,22 +124,37 @@ final class APIDecodingTests: XCTestCase {
     func testEndpointTiers() throws {
         let json = #"{"data":{"id":"google/gemini-4-argon","name":"Google: Gemini 4 Argon","created":1,"description":"d","architecture":{"modality":null,"input_modalities":["text"],"output_modalities":["text"],"tokenizer":"Gemini","instruct_type":null},"endpoints":[{"provider_name":"Google AI Studio","tag":"google-ai-studio/flex","service_tier":"flex","pricing":{"prompt":"0.000001","completion":"0.000005","discount":0.5}},{"provider_name":"Google AI Studio","tag":"google-ai-studio","service_tier":null,"pricing":{"prompt":"0.000002","completion":"0.00001"}},{"provider_name":"Google","tag":"google-vertex/us","service_tier":null,"pricing":{"prompt":"0.0000022","completion":"0.000011"}},{"provider_name":"Google","tag":"google-vertex/global/priority","service_tier":"priority","pricing":{"prompt":"0.0000036","completion":"0.000018"}},{"provider_name":"X","tag":"x/ultrafast","service_tier":"ultrafast","pricing":{"prompt":"0.00001","completion":"0.00005"}}]}}"#
         let tiers = try JSONDecoder().decode(ModelEndpoints.self, from: Data(json.utf8)).tierPrices
-        XCTAssertEqual(Set(tiers.keys), [.standard, .flex, .priority])
+        XCTAssertEqual(Set(tiers.keys), [.standard, .flex, .priority, .ultrafast])
         XCTAssertEqual(tiers[.flex]?.prompt ?? 0, 1, accuracy: 0.0001)
         XCTAssertEqual(tiers[.standard]?.completion ?? 0, 10, accuracy: 0.0001)   // the cheaper standard endpoint
         XCTAssertEqual(tiers[.priority]?.prompt ?? 0, 3.6, accuracy: 0.0001)
+        XCTAssertEqual(tiers[.ultrafast]?.completion ?? 0, 50, accuracy: 0.0001)
         XCTAssertEqual(ServiceTier(response: "default"), .standard)
         XCTAssertEqual(ServiceTier(response: "flex"), .flex)
-        XCTAssertNil(ServiceTier.standard.requestValue)
+        XCTAssertEqual(ServiceTier(response: "priority").title, "Fast")
+        XCTAssertEqual(ServiceTier(response: "ultrafast").title, "Ultrafast")
+    }
+
+    func testUltrafastFallback() {
+        let price = TierPrice(prompt: 1, completion: 2)
+        var tiers: [ServiceTier: TierPrice] = [.standard: price, .priority: price, .ultrafast: price]
+        XCTAssertEqual(ServiceTier.ultrafast.resolved(in: tiers), .ultrafast)
+        tiers.removeValue(forKey: .ultrafast)
+        XCTAssertEqual(ServiceTier.ultrafast.resolved(in: tiers), .priority)
+        XCTAssertEqual(ServiceTier.standard.resolved(in: tiers), .standard)
+        tiers.removeValue(forKey: .priority)
+        XCTAssertEqual(ServiceTier.ultrafast.resolved(in: tiers), .standard)
     }
 
     func testChunkServiceTier() throws {
         let json = #"{"id":"gen-1","provider":"Google AI Studio","service_tier":"flex","choices":[]}"#
         XCTAssertEqual(try JSONDecoder().decode(ChatChunk.self, from: Data(json.utf8)).serviceTier, "flex")
         var request = ChatRequest(model: "m", messages: [])
-        request.serviceTier = "flex"
-        let body = String(decoding: try JSONEncoder().encode(request), as: UTF8.self)
-        XCTAssertTrue(body.contains(#""service_tier":"flex""#))
+        for (tier, value) in [(ServiceTier.standard, "default"), (.flex, "flex"), (.priority, "priority"), (.ultrafast, "ultrafast")] {
+            request.serviceTier = tier.requestValue
+            let body = try JSONSerialization.jsonObject(with: JSONEncoder().encode(request)) as? [String: Any]
+            XCTAssertEqual(body?["service_tier"] as? String, value)
+        }
     }
 
     func testGeminiToolHistoryRules() {

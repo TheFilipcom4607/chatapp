@@ -147,7 +147,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Speed and price")
                 } footer: {
-                    Text("Some models are sold in tiers. Flex costs less but is slower and can fail when the provider is busy. Priority costs more and answers faster. Models without the tier run as Standard. Change it for one chat from the model menu at the top.")
+                    Text("Flex costs less but can be slower or unavailable when busy. Fast and Ultrafast can cost more. If Ultrafast is unavailable, OpenRouter tries Fast, then Standard. You pay for the tier that answers. Change tiers for one chat in the model menu.")
                 }
 
                 Section("Behavior") {

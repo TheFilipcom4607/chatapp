@@ -245,7 +245,7 @@ enum ToolDefinitions {
 
     static let shell = ToolSpec.function(
         name: ToolName.shell.rawValue,
-        description: "Run a command in a minimal pretend shell on the user's device, mainly to call web APIs and fetch URLs. Commands: curl, wget, jq, grep, head, tail, wc, sort, uniq, cat, echo, printf, base64, date, sleep. Pipes, &&, ||, ; and NAME=value variables work. There is no filesystem (no files, no -o, no > redirects except to /dev/null) and no other programs. curl supports -X -H -d --data-raw --data-urlencode --json -G -i -I -s -f -L -u -A -m -w; only https:// URLs work off the local network. jq supports paths, pipes, [..], {..}, map, keys, length, -r, -c. Output over 16k characters is cut, so filter big responses with jq or head. Run `help` for details.",
+        description: "Run a command in a minimal pretend shell on the user's device, mainly to call web APIs and fetch URLs — and only when the user's answer needs live data from a specific URL or API they asked about; don't fetch things you already know. Commands: curl, wget, jq, grep, head, tail, wc, sort, uniq, cat, echo, printf, base64, date, sleep. Pipes, &&, ||, ; and NAME=value variables work. There is no filesystem (no files, no -o, no > redirects except to /dev/null) and no other programs. curl supports -X -H -d --data-raw --data-urlencode --json -G -i -I -s -f -L -u -A -m -w; only https:// URLs work off the local network. jq supports paths, pipes, [..], {..}, map, keys, length, -r, -c. Output over 16k characters is cut, so filter big responses with jq or head. Run `help` for details.",
         parameters: [
             "type": "object",
             "properties": [

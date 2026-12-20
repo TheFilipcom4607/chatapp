@@ -571,7 +571,15 @@ final class ToolExecutor {
     private func runCode(_ msg: Message, args: JSONValue, conversation: Conversation) async {
         let language = args["language"]?.stringValue ?? "python"
         let code = args["code"]?.stringValue ?? ""
-        let result = await CodeRunner.run(language: language, code: code, files: AttachmentBridge.files(in: conversation))
+        let files = AttachmentBridge.files(in: conversation)
+        var result = await CodeRunner.run(language: language, code: code, files: files)
+        // An attachment that couldn't mount is a dead end for the model otherwise: it would keep
+        // retrying paths that don't exist. Say what's there and why.
+        let skipped = AttachmentBridge.skipped(files, in: conversation)
+        if !skipped.isEmpty {
+            let note = "Not mounted: " + skipped.joined(separator: "; ") + "."
+            result.stderr = result.stderr.isEmpty ? note : result.stderr + "\n" + note
+        }
         var items: [MediaItem] = []
         for img in result.images {
             if let item = try? MediaStore.save(img, kind: .image, mimeType: "image/png", ext: "png", prompt: "Figure", model: "python") {

@@ -267,6 +267,17 @@ final class PythonRuntime: NSObject, WKNavigationDelegate {
         Task { @MainActor in self.finishLoading(webView, success: false) }
     }
 
+    /// iOS kills the content process in the background; reload the host page so the next run
+    /// re-waits for a live one instead of calling into a dead context.
+    nonisolated func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        Task { @MainActor in
+            guard webView === self.webView, !loading else { return }
+            loaded = false
+            loading = true
+            webView.loadHTMLString(HTMLTemplates.pyodideHost, baseURL: URL(string: "https://halo.local/"))
+        }
+    }
+
     /// Throws away a web view that may still be busy (runaway code) and starts fresh next time.
     private func reset() {
         let old = webView
@@ -303,10 +314,22 @@ final class PythonRuntime: NSObject, WKNavigationDelegate {
         defer { release() }
         let start = Date()
         if Task.isCancelled { return CodeRunResult(error: "Cancelled.") }
+        var result = await attempt(code: code, files: files, timeLimit: timeLimit, start: start)
+        // A WKError means the shared web view's page died — usually its content process was
+        // terminated while the app was backgrounded. Rebuild it and try once more within the remaining budget.
+        let remaining = timeLimit - Date().timeIntervalSince(start)
+        if result.error?.contains("WKErrorDomain") == true, remaining > 5 {
+            reset()
+            result = await attempt(code: code, files: files, timeLimit: remaining, start: start)
+        }
+        return result
+    }
+
+    private func attempt(code: String, files: [SandboxFile], timeLimit: TimeInterval, start: Date) async -> CodeRunResult {
         await ensureLoaded()
         guard loaded else { return CodeRunResult(error: "Couldn't load the Python runtime. Check your connection.") }
         let webView = self.webView
-        let payload = files.map { ["name": $0.name, "data": $0.data.base64EncodedString()] }
+        let payload = files.map { ["name": $0.name, "size": $0.size, "data": $0.data.base64EncodedString()] }
         let outcome = await Deadline.race(seconds: timeLimit) { @MainActor in
             await PythonRuntime.evaluate(code, files: payload, in: webView, start: start)
         }
@@ -322,7 +345,7 @@ final class PythonRuntime: NSObject, WKNavigationDelegate {
         }
     }
 
-    private static func evaluate(_ code: String, files: [[String: String]], in webView: WKWebView, start: Date) async -> CodeRunResult {
+    private static func evaluate(_ code: String, files: [[String: Any]], in webView: WKWebView, start: Date) async -> CodeRunResult {
         do {
             let raw = try await webView.callAsyncJavaScript(
                 "return await window.haloRunPython(code, files);",

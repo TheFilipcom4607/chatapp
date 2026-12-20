@@ -13,14 +13,15 @@ struct RoutingSettingsView: View {
     private var previewID: String { previewModelID ?? settings.defaultModelID }
     private var modelRules: ModelRouting { settings.modelRouting[previewID] ?? ModelRouting() }
     private var endpoints: [EndpointInfo] { catalog.endpoints[previewID] ?? [] }
+    private var tier: ServiceTier { settings.serviceTier(nil).resolved(in: catalog.tiers(previewID)) }
     private var ranked: [(EndpointInfo, RoutingRules.RankStatus)] {
-        RoutingRules.rank(endpoints, rules: settings.routingRules, model: settings.modelRouting[previewID])
+        RoutingRules.rank(endpoints, rules: settings.routingRules, model: modelRules, tier: tier)
     }
     /// The endpoint tags in the `order` Halo would send for the preview model, exactly as built
     /// for a request, so the numbers in the preview can't drift from what's sent.
     private var sentOrder: [String] {
         let p = settings.routingRules.preferences(for: previewID, endpoints: endpoints,
-                                                  model: settings.modelRouting[previewID])
+                                                  model: modelRules, tier: tier)
         return p?.objectValue?["order"]?.arrayValue?.compactMap(\.stringValue) ?? []
     }
 
@@ -163,7 +164,7 @@ struct RoutingSettingsView: View {
             }
             if settings.routingRules.matchingPreset != .openRouter,
                let warning = RoutingRules.hardFilterWarning(
-                endpoints, rules: settings.routingRules, model: settings.modelRouting[previewID]) {
+                endpoints, rules: settings.routingRules, model: modelRules, tier: tier) {
                 Label(warning, systemImage: "exclamationmark.triangle.fill")
                     .font(.caption).foregroundStyle(.orange)
             }
@@ -197,7 +198,7 @@ struct RoutingSettingsView: View {
         let how: String
         if rules.matchingPreset == .openRouter {
             how = "OpenRouter picks the host; Halo only sends your limits and blocks."
-        } else if sentCount == 0, RoutingRules.sortsByMissingStat(endpoints, sort: rules.sort) {
+        } else if sentCount == 0, RoutingRules.sortsByMissingStat(endpoints, sort: rules.sort, tier: tier) {
             how = "OpenRouter doesn't publish per-host \(rules.sort == .latency ? "latency" : "throughput") for this model, so Halo sends no order and lets OpenRouter sort by its live numbers."
         } else {
             how = "Numbered hosts are the order Halo sends, tried top to bottom. Unnumbered ones are OpenRouter's fallbacks."

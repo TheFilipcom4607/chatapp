@@ -1,9 +1,8 @@
 import Foundation
 
-/// OpenRouter service tiers. A request gets Standard unless it asks for another, and a model only
-/// offers Flex or Priority where one of its providers sells it.
+/// Fast is stored and reported under OpenRouter's canonical name, "priority".
 enum ServiceTier: String, Codable, CaseIterable, Identifiable, Sendable {
-    case standard, flex, priority
+    case standard, flex, priority, ultrafast
 
     var id: String { rawValue }
 
@@ -11,7 +10,8 @@ enum ServiceTier: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .standard: return "Standard"
         case .flex: return "Flex"
-        case .priority: return "Priority"
+        case .priority: return "Fast"
+        case .ultrafast: return "Ultrafast"
         }
     }
 
@@ -20,15 +20,15 @@ enum ServiceTier: String, Codable, CaseIterable, Identifiable, Sendable {
         case .standard: return "Normal speed and price"
         case .flex: return "Cheaper, but slower and can fail when busy"
         case .priority: return "Faster, costs more"
+        case .ultrafast: return "Tries Ultrafast first, then Fast and Standard"
         }
     }
 
     /// One line for the model menu's header: tier, price and the trade-off in a word.
     func menuTitle(_ price: TierPrice?) -> String {
         let note: String? = switch self {
-        case .standard: nil
+        case .standard, .priority, .ultrafast: nil
         case .flex: "slower"
-        case .priority: "faster"
         }
         return ([title, price?.label, note].compactMap { $0 }).joined(separator: " · ")
     }
@@ -42,13 +42,20 @@ enum ServiceTier: String, Codable, CaseIterable, Identifiable, Sendable {
         case .standard: return nil
         case .flex: return "tortoise"
         case .priority: return "hare"
+        case .ultrafast: return "bolt.fill"
         }
     }
 
-    /// The request's `service_tier`; nil for Standard.
-    var requestValue: String? { self == .standard ? nil : rawValue }
+    /// Omitting the tier can let OpenRouter include Fast endpoints in Standard routing.
+    var requestValue: String { self == .standard ? "default" : rawValue }
 
-    /// From a response's `service_tier` ("default", "flex", "priority" or nil).
+    /// Match OpenRouter's first available tier for provider ordering and price estimates.
+    func resolved(in prices: [ServiceTier: TierPrice]?) -> ServiceTier {
+        if prices?[self] != nil { return self }
+        if self == .ultrafast, prices?[.priority] != nil { return .priority }
+        return .standard
+    }
+
     init(response value: String?) {
         self = value.flatMap(ServiceTier.init(rawValue:)) ?? .standard
     }

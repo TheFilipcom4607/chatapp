@@ -174,6 +174,8 @@ final class ChatEngine {
         let live = LiveTurn(conversationID: conversation.id)
         live.smooth = settings.smoothStreaming
         live.beginMessage(reply.id)
+        // A compare's replies think too; say so while they do (same as the turn's own stream).
+        if let effort = request.reasoning?.effort, effort != "none" { live.phase = .reasoning }
         compareLive[reply.id] = live
         defer {
             live.stop()
@@ -599,6 +601,9 @@ final class ChatEngine {
                                          brief: briefChats.contains(conversation.id))
                 let request = builder.build(excluding: assistant.id)
                 currentRequests[conversation.id] = request
+                // Thinking counts into the wait for the first token: while a reasoning effort is on,
+                // say so from the start instead of the plain connecting spinner.
+                if let effort = request.reasoning?.effort, effort != "none" { live.phase = .reasoning }
                 tier = ServiceTier(rawValue: request.serviceTier ?? "") ?? .standard
                 // Keeps host speed stats fresh for the next turn's routing without delaying this one.
                 Task { await catalog.loadTiers(conversation.modelID) }

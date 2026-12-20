@@ -3,7 +3,7 @@ import Foundation
 enum HTMLTemplates {
     static let pyodideHost = """
     <!doctype html><html><head><meta charset="utf-8">
-    <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js"></script>
     </head><body><script>
     let out = [], err = [], readyPromise = null;
     function loadScript(src) {
@@ -19,7 +19,7 @@ enum HTMLTemplates {
     function ready() {
       if (!readyPromise) {
         readyPromise = (async () => {
-          if (typeof loadPyodide === 'undefined') await loadScript('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');
+          if (typeof loadPyodide === 'undefined') await loadScript('https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js');
           const py = await loadPyodide();
           py.setStdout({ batched: (s) => out.push(s) });
           py.setStderr({ batched: (s) => err.push(s) });

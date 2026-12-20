@@ -242,6 +242,7 @@ struct ChatContainer: View {
 
 struct SheetHost: View {
     let route: SheetRoute
+    @Environment(AppModel.self) private var app
 
     var body: some View {
         switch route {
@@ -253,7 +254,7 @@ struct SheetHost: View {
         case .personaEditor(let id): PersonaEditorView(personaID: id)
         case .details(let id): MessageDetailsView(messageID: id)
         case .preview(let lang, let code): CodePreviewSheet(language: lang, code: code)
-        case .run(let lang, let code): CodeRunSheet(language: lang, code: code)
+        case .run(let lang, let code): CodeRunSheet(language: lang, code: code, conversation: app.currentConversation)
         case .artifact(let id, let v): ArtifactCanvasView(artifactID: id, initialVersion: v)
         case .archived: ArchivedChatsView()
         case .selectText(let text): SelectTextSheet(text: text)

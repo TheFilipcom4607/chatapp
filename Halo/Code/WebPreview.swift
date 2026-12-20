@@ -75,6 +75,8 @@ struct CodePreviewSheet: View {
 struct CodeRunSheet: View {
     let language: String
     let code: String
+    /// The chat it was run from, whose attachments mount at /attachments (nil when run elsewhere).
+    var conversation: Conversation?
     @Environment(\.dismiss) private var dismiss
     @State private var result: CodeRunResult?
     @State private var running = true
@@ -129,7 +131,7 @@ struct CodeRunSheet: View {
 
     private func run() async {
         running = true
-        let r = await CodeRunner.run(language: language, code: code)
+        let r = await CodeRunner.run(language: language, code: code, files: conversation.map { AttachmentBridge.files(in: $0) } ?? [])
         result = r
         images = r.images.compactMap(PlatformImage.init(data:))
         running = false

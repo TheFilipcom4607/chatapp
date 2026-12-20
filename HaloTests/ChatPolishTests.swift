@@ -240,6 +240,20 @@ final class ChatPolishTests: XCTestCase {
         XCTAssertFalse(text.contains(" v1)"))
     }
 
+    /// The model is told its own name and maker; a copied prompt keeps {{name}} so it follows the chat's model.
+    func testPromptNamesTheModel() throws {
+        let system = try requestBody(.off).system
+        XCTAssertTrue(system.hasPrefix("You are Unknown Model, made by Test, running inside Halo"), system)
+        XCTAssertFalse(system.contains("You are Halo"))
+
+        let template = RequestBuilder.defaultPromptTemplate(settings: AppSettings(), catalog: ModelCatalog(client: OpenRouterClient(keyProvider: { nil })), persona: nil)
+        XCTAssertTrue(template.hasPrefix("You are {{name}}, running inside Halo"), template)
+
+        let coder = DefaultPersonas.seeds[1].prompt
+        let oldCoder = coder.replacingOccurrences(of: "In this chat you're", with: "You are Halo in Code mode:")
+        XCTAssertEqual(DefaultPersonas.replacedPrompts[oldCoder], coder)
+    }
+
     /// A replacing prompt gets the chat's own search and tool notes, not the ones from when it was copied.
     func testCustomPromptFillsSearchAndToolsPerChat() {
         let settings = AppSettings()

@@ -281,12 +281,21 @@ struct AssistantMessageView: View {
     private var text: String { live?.displayed ?? message.text }
     private var reasoning: String { live?.reasoning ?? message.reasoning }
     private var isStreaming: Bool { live != nil }
+    /// Seconds from the reply's start to its first content token — the thinking it did — taken
+    /// from the live turn so "Thought for X" shows the moment the answer starts, not at commit.
+    private var reasoningDuration: Double? {
+        if let live {
+            if let first = live.firstTokenAt { return live.startedAt.distance(to: first) }
+            return nil
+        }
+        return message.latency ?? message.duration
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if !reasoning.isEmpty {
                 ReasoningDisclosure(text: reasoning, isActive: isStreaming && text.isEmpty,
-                                    duration: message.latency ?? message.duration, startedAt: live?.startedAt)
+                                    duration: reasoningDuration, startedAt: live?.startedAt)
             }
             if let live, text.isEmpty, reasoning.isEmpty || live.phase != .reasoning {
                 LivePhaseIndicator(live: live)
@@ -355,7 +364,12 @@ struct LivePhaseIndicator: View {
             EclipseMark(size: 18, orbiting: live.phase != .waitingApproval)
             switch live.phase {
             case .connecting, .writing: EmptyView()
-            case .reasoning: ShimmerText(text: "Thinking")
+            case .reasoning:
+                // For models that think without streaming the reasoning text, the elapsed time
+                // still counts up here.
+                TimelineView(.periodic(from: live.startedAt, by: 1)) { context in
+                    ShimmerText(text: "Thinking · \(ReasoningDisclosure.seconds(context.date.timeIntervalSince(live.startedAt)))")
+                }
             case .tool(let name): ShimmerText(text: Self.label(for: name))
             case .runningTools: ShimmerText(text: "Working")
             case .waitingApproval: Text("Waiting for approval").font(.callout).foregroundStyle(Theme.textSecondary)
@@ -740,7 +754,7 @@ struct MessageFooter: View {
                     .foregroundStyle(Theme.textTertiary)
                     .contentTransition(.numericText(value: turn.cost))
             }
-            // A tortoise or hare marks a reply served by Flex or Priority (the same marks as the models list).
+            // Use the same tier marks as the models list.
             if let symbol = ServiceTier(response: turn.last?.serviceTier).symbol {
                 Image(systemName: symbol)
                     .font(.caption2)
