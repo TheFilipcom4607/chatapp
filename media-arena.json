@@ -863,11 +863,6 @@
     "name": "Pika H3 Flex"
    },
    {
-    "elo": 1086,
-    "id": "747aed35-d2f4-44ca-b74d-e02ba0039595",
-    "name": "HiDream-O1-Video-1.0"
-   },
-   {
     "elo": 1066,
     "id": "9e606178-a9cc-4bc1-bd91-6ff497d8f4de",
     "name": "FLUX 3.1 (Quality)"
@@ -1197,6 +1192,11 @@
   ],
   "text-to-speech": [
    {
+    "elo": 1344,
+    "id": "d5b70ea1-06c1-4bcf-a77a-dc47f0e81e91",
+    "name": "Mistral Voxtral 3.1 TTS"
+   },
+   {
     "elo": 1310,
     "id": "2b4a0975-2444-413e-a68d-8085651556b5",
     "name": "MOSS-TTS-2.0-Pro-Preview"
@@ -1249,7 +1249,7 @@
    {
     "elo": 1212,
     "id": "ec6b1b97-62a5-4bf3-b838-17ab97d632c6",
-    "name": "Voxtral 3 TTS"
+    "name": "Mistral Voxtral 3 TTS"
    },
    {
     "elo": 1198,
@@ -1790,5 +1790,5 @@
    }
   ]
  },
- "updated_at": "2026-12-21T13:10:19Z"
+ "updated_at": "2026-12-21T23:38:30Z"
 }
