@@ -170,7 +170,7 @@
   "image-to-video": {
    "alibaba/happyhorse-1.0": {
     "aa": "HappyHorse-1.0",
-    "elo": 1013,
+    "elo": 1012,
     "via": "name"
    },
    "alibaba/happyhorse-1.1": {
@@ -180,12 +180,12 @@
    },
    "alibaba/happywan": {
     "aa": "HappyWan",
-    "elo": 1182,
+    "elo": 1185,
     "via": "name"
    },
    "alibaba/wan-3.0": {
     "aa": "Wan 3.0",
-    "elo": 1087,
+    "elo": 1088,
     "via": "name"
    },
    "black-forest-labs/flux-3-video": {
@@ -215,12 +215,12 @@
    },
    "google/veo-3.1-lite": {
     "aa": "Veo 3.1 Lite",
-    "elo": 918,
+    "elo": 919,
     "via": "name"
    },
    "heygen/heygen-video-1": {
     "aa": "HeyGen Video 1",
-    "elo": 1110,
+    "elo": 1109,
     "via": "name"
    },
    "kwaivgi/kling-v3.0-pro": {
@@ -230,12 +230,12 @@
    },
    "meta/muse-video-2": {
     "aa": "Muse Video 2 (720p)",
-    "elo": 1181,
+    "elo": 1182,
     "via": "base name"
    },
    "minimax/hailuo-3-max": {
     "aa": "MiniMax H3 Max",
-    "elo": 1121,
+    "elo": 1122,
     "via": "name"
    },
    "x-ai/grok-imagine-video-1.5": {
@@ -245,7 +245,7 @@
    },
    "x-ai/grok-imagine-video-1.5-lite": {
     "aa": "Grok Imagine Video 1.5 Lite",
-    "elo": 998,
+    "elo": 997,
     "via": "name"
    }
   },
@@ -571,12 +571,12 @@
    },
    "alibaba/happywan": {
     "aa": "HappyWan",
-    "elo": 1196,
+    "elo": 1195,
     "via": "name"
    },
    "alibaba/wan-2.7": {
     "aa": "Wan2.7-260612",
-    "elo": 1027,
+    "elo": 1026,
     "via": "override"
    },
    "alibaba/wan-3.0": {
@@ -586,7 +586,7 @@
    },
    "black-forest-labs/flux-3-video": {
     "aa": "FLUX 3",
-    "elo": 1096,
+    "elo": 1095,
     "via": "override"
    },
    "bytedance/seedance-2.0": {
@@ -596,27 +596,27 @@
    },
    "bytedance/seedance-2.5": {
     "aa": "Dreamina Seedance 2.5",
-    "elo": 1109,
+    "elo": 1108,
     "via": "override"
    },
    "google/veo-3.1": {
     "aa": "Veo 3.1",
-    "elo": 957,
+    "elo": 955,
     "via": "name"
    },
    "google/veo-3.1-fast": {
     "aa": "Veo 3.1 Fast",
-    "elo": 951,
+    "elo": 950,
     "via": "name"
    },
    "google/veo-3.1-lite": {
     "aa": "Veo 3.1 Lite",
-    "elo": 939,
+    "elo": 938,
     "via": "name"
    },
    "heygen/heygen-video-1": {
     "aa": "HeyGen Video 1",
-    "elo": 1142,
+    "elo": 1141,
     "via": "name"
    },
    "kwaivgi/kling-v3.0-pro": {
@@ -626,22 +626,22 @@
    },
    "meta/muse-video-2": {
     "aa": "Muse Video 2 (720p)",
-    "elo": 1251,
+    "elo": 1250,
     "via": "base name"
    },
    "minimax/hailuo-3-max": {
     "aa": "MiniMax H3 Max",
-    "elo": 1135,
+    "elo": 1134,
     "via": "name"
    },
    "x-ai/grok-imagine-video-1.5": {
     "aa": "Grok Imagine Video 1.5",
-    "elo": 1044,
+    "elo": 1043,
     "via": "name"
    },
    "x-ai/grok-imagine-video-1.5-lite": {
     "aa": "Grok Imagine Video 1.5 Lite",
-    "elo": 972,
+    "elo": 970,
     "via": "name"
    }
   }
@@ -793,12 +793,17 @@
   ],
   "image-to-video": [
    {
-    "elo": 1173,
+    "elo": 1194,
+    "id": "24560c8e-f93a-4e8b-b58c-fe9f3590294d",
+    "name": "Kling 4.5 Preview"
+   },
+   {
+    "elo": 1174,
     "id": "c624ed63-f983-452a-8cff-cda3d566687b",
     "name": "PixVerse V7"
    },
    {
-    "elo": 1154,
+    "elo": 1152,
     "id": "3fcc695a-8e84-463e-8bae-5344f6806853",
     "name": "MAGI-2"
    },
@@ -808,67 +813,67 @@
     "name": "Bach 1.0 Pro"
    },
    {
-    "elo": 1144,
+    "elo": 1145,
     "id": "48635dd3-c2f3-400e-b739-49a29c61c0ad",
     "name": "Utopai X"
    },
    {
-    "elo": 1129,
+    "elo": 1128,
     "id": "19004fef-bfc0-43c4-b9bb-a7a101e322a7",
     "name": "Kling 4.0"
    },
    {
-    "elo": 1129,
+    "elo": 1127,
     "id": "62bcfc85-c517-4e66-be96-9a130187273b",
     "name": "HiDream-O1-Video-1.1"
    },
    {
     "elo": 1121,
-    "id": "d55f3c1f-f2c8-4093-aeab-7d8816f6aae7",
-    "name": "Hyperflow H3"
-   },
-   {
-    "elo": 1120,
     "id": "e57f1c3d-a585-497f-84c6-818adea1abe9",
     "name": "Boreal-H3"
    },
    {
-    "elo": 1115,
+    "elo": 1120,
+    "id": "d55f3c1f-f2c8-4093-aeab-7d8816f6aae7",
+    "name": "Hyperflow H3"
+   },
+   {
+    "elo": 1114,
     "id": "58ced33a-e967-4ed9-8d78-2f1eb30f4972",
     "name": "SkyReels V4"
    },
    {
-    "elo": 1109,
-    "id": "5518540d-d1bc-48cc-9ad3-8f20769c021e",
-    "name": "Agnes-Video-2.5"
-   },
-   {
-    "elo": 1109,
+    "elo": 1112,
     "id": "da987d84-718f-4ac2-a278-518595967b42",
     "name": "MiniMax H3 (768p)"
    },
    {
-    "elo": 1107,
+    "elo": 1110,
+    "id": "5518540d-d1bc-48cc-9ad3-8f20769c021e",
+    "name": "Agnes-Video-2.5"
+   },
+   {
+    "elo": 1108,
     "id": "b473ac8b-88db-480f-b12e-2a67f37ee216",
     "name": "P-Video-2-Pro"
    },
    {
-    "elo": 1106,
+    "elo": 1105,
     "id": "d1af56ed-8b8d-4bb1-8877-f6b0f14323ce",
     "name": "Dreamina Seedance 2.5 Flash (720p)"
    },
    {
-    "elo": 1097,
+    "elo": 1096,
     "id": "eded0137-413c-4980-9a0f-b3d14607949b",
     "name": "Pika H3 Flex"
    },
    {
-    "elo": 1064,
+    "elo": 1062,
     "id": "9e606178-a9cc-4bc1-bd91-6ff497d8f4de",
     "name": "FLUX 3.1 (Quality)"
    },
    {
-    "elo": 1053,
+    "elo": 1052,
     "id": "939dcfbc-2322-4224-bfdb-5395c4046b6c",
     "name": "Gemini Omni Flash 1.2"
    },
@@ -883,12 +888,12 @@
     "name": "FLUX 3 Max"
    },
    {
-    "elo": 1016,
+    "elo": 1015,
     "id": "91ad83d7-be21-4595-952a-2eefee3360e5",
     "name": "Gemini Omni Flash 1.1"
    },
    {
-    "elo": 991,
+    "elo": 990,
     "id": "ae5428ad-3603-4ff2-9ddc-bc4f43bdf265",
     "name": "Vidu Q4 Preview"
    },
@@ -898,12 +903,12 @@
     "name": "PixVerse V6"
    },
    {
-    "elo": 916,
+    "elo": 915,
     "id": "043f0cb2-3565-45ad-bf78-7e2de8288e94",
     "name": "Vidu Q3 Turbo"
    },
    {
-    "elo": 910,
+    "elo": 909,
     "id": "b5343afd-4bff-4e97-99fc-1e2edf2e8eb1",
     "name": "LTX-2.5 Fast"
    },
@@ -913,7 +918,7 @@
     "name": "Vidu Q3 Pro"
    },
    {
-    "elo": 896,
+    "elo": 895,
     "id": "791ff10c-594f-418b-9c1a-39313784d759",
     "name": "LTX-2.5 Pro"
    },
@@ -923,7 +928,7 @@
     "name": "Runway Gen-4.5 (720p)"
    },
    {
-    "elo": 871,
+    "elo": 870,
     "id": "46b5ed93-3586-4fc3-875b-4231492aea82",
     "name": "Kling O1 Pro (January)"
    },
@@ -933,19 +938,19 @@
     "name": "Pika 2.5"
    },
    {
-    "elo": 820,
+    "elo": 821,
     "id": "40f64093-99b7-4e9b-9705-651fc5b436c4",
     "name": "LTX-2.3 Fast"
+   },
+   {
+    "elo": 815,
+    "id": "436ab581-ac8e-4c14-9d9d-67507a1eddab",
+    "name": "Ray 3.2"
    },
    {
     "elo": 814,
     "id": "c783d9aa-c387-4f44-b371-563fd9bab06d",
     "name": "LTX-2.3 Pro"
-   },
-   {
-    "elo": 814,
-    "id": "436ab581-ac8e-4c14-9d9d-67507a1eddab",
-    "name": "Ray 3.2"
    }
   ],
   "text-to-image": [
@@ -1639,27 +1644,32 @@
   ],
   "text-to-video": [
    {
+    "elo": 1239,
+    "id": "24560c8e-f93a-4e8b-b58c-fe9f3590294d",
+    "name": "Kling 4.5 Preview"
+   },
+   {
     "elo": 1195,
     "id": "c624ed63-f983-452a-8cff-cda3d566687b",
     "name": "PixVerse V7"
    },
    {
-    "elo": 1144,
+    "elo": 1141,
     "id": "48635dd3-c2f3-400e-b739-49a29c61c0ad",
     "name": "Utopai X"
    },
    {
-    "elo": 1141,
+    "elo": 1139,
     "id": "3fcc695a-8e84-463e-8bae-5344f6806853",
     "name": "MAGI-2"
    },
    {
-    "elo": 1136,
+    "elo": 1134,
     "id": "a7f0b4bb-703a-4563-a318-c6644415cae9",
     "name": "FLUX 3 Max"
    },
    {
-    "elo": 1135,
+    "elo": 1133,
     "id": "d55f3c1f-f2c8-4093-aeab-7d8816f6aae7",
     "name": "Hyperflow H3"
    },
@@ -1674,12 +1684,12 @@
     "name": "Kling 4.0"
    },
    {
-    "elo": 1110,
+    "elo": 1109,
     "id": "939dcfbc-2322-4224-bfdb-5395c4046b6c",
     "name": "Gemini Omni Flash 1.2"
    },
    {
-    "elo": 1105,
+    "elo": 1104,
     "id": "b473ac8b-88db-480f-b12e-2a67f37ee216",
     "name": "P-Video-2-Pro"
    },
@@ -1689,7 +1699,7 @@
     "name": "SkyReels V4"
    },
    {
-    "elo": 1093,
+    "elo": 1094,
     "id": "eded0137-413c-4980-9a0f-b3d14607949b",
     "name": "Pika H3 Flex"
    },
@@ -1699,12 +1709,12 @@
     "name": "FLUX 3.1 (Quality)"
    },
    {
-    "elo": 1080,
+    "elo": 1078,
     "id": "d1af56ed-8b8d-4bb1-8877-f6b0f14323ce",
     "name": "Dreamina Seedance 2.5 Flash (720p)"
    },
    {
-    "elo": 1076,
+    "elo": 1075,
     "id": "91ad83d7-be21-4595-952a-2eefee3360e5",
     "name": "Gemini Omni Flash 1.1"
    },
@@ -1714,22 +1724,22 @@
     "name": "Agnes-Video-2.5"
    },
    {
-    "elo": 1039,
+    "elo": 1038,
     "id": "0c062f7b-ef60-484b-b9a6-8f5b6abeee49",
     "name": "PixVerse V6 Max"
    },
    {
-    "elo": 984,
+    "elo": 982,
     "id": "9b3e12f0-45fb-41af-9562-8d914a8d6a61",
     "name": "PixVerse V6"
    },
    {
-    "elo": 924,
+    "elo": 923,
     "id": "791ff10c-594f-418b-9c1a-39313784d759",
     "name": "LTX-2.5 Pro"
    },
    {
-    "elo": 924,
+    "elo": 922,
     "id": "b5343afd-4bff-4e97-99fc-1e2edf2e8eb1",
     "name": "LTX-2.5 Fast"
    },
@@ -1739,39 +1749,39 @@
     "name": "Runway Gen-4.5 (720p)"
    },
    {
-    "elo": 904,
+    "elo": 903,
     "id": "d7c0367f-1adf-40ec-8195-5c5d1906efa8",
     "name": "Vidu Q3 Pro"
    },
    {
-    "elo": 892,
+    "elo": 891,
     "id": "043f0cb2-3565-45ad-bf78-7e2de8288e94",
     "name": "Vidu Q3 Turbo"
    },
    {
-    "elo": 889,
+    "elo": 888,
     "id": "46b5ed93-3586-4fc3-875b-4231492aea82",
     "name": "Kling O1 Pro (January)"
    },
    {
-    "elo": 845,
+    "elo": 844,
     "id": "40f64093-99b7-4e9b-9705-651fc5b436c4",
     "name": "LTX-2.3 Fast"
    },
    {
-    "elo": 832,
+    "elo": 831,
     "id": "c783d9aa-c387-4f44-b371-563fd9bab06d",
     "name": "LTX-2.3 Pro"
-   },
-   {
-    "elo": 829,
-    "id": "5d1c9eec-f7e5-46cd-b538-653c3f389803",
-    "name": "Boreal"
    },
    {
     "elo": 828,
     "id": "e6709ae3-1527-4977-9b9a-aa13dbbc3647",
     "name": "Pika 2.5"
+   },
+   {
+    "elo": 827,
+    "id": "5d1c9eec-f7e5-46cd-b538-653c3f389803",
+    "name": "Boreal"
    },
    {
     "elo": 798,
@@ -1780,5 +1790,5 @@
    }
   ]
  },
- "updated_at": "2026-12-22T22:07:48Z"
+ "updated_at": "2026-12-23T12:26:18Z"
 }
