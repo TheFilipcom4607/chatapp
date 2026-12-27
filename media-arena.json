@@ -454,12 +454,12 @@
    },
    "assemblyai/assemblyai-tts-1-1": {
     "aa": "AssemblyAI-TTS-1.1",
-    "elo": 1113,
+    "elo": 1111,
     "via": "name"
    },
    "deepgram/flux-tts": {
     "aa": "Flux TTS",
-    "elo": 1046,
+    "elo": 1047,
     "via": "name"
    },
    "elevenlabs/eleven-v3": {
@@ -474,7 +474,7 @@
    },
    "elevenlabs/eleven-v4-turbo": {
     "aa": "Eleven v4 Turbo",
-    "elo": 1344,
+    "elo": 1343,
     "via": "name"
    },
    "fish-audio/drama-3": {
@@ -489,7 +489,7 @@
    },
    "fish-audio/s3-pro": {
     "aa": "Fish Audio S3 Pro",
-    "elo": 1344,
+    "elo": 1345,
     "via": "name"
    },
    "google/gemini-2.5-flash-tts": {
@@ -509,7 +509,7 @@
    },
    "google/gemini-3.8-flash-tts": {
     "aa": "Gemini 3.8 Flash TTS",
-    "elo": 1288,
+    "elo": 1290,
     "via": "name"
    },
    "hexgrad/kokoro-82m": {
@@ -539,7 +539,7 @@
    },
    "qwen/qwen-audio-3.1-tts-plus": {
     "aa": "Qwen-Audio-3.1-TTS-Plus",
-    "elo": 1360,
+    "elo": 1362,
     "via": "name"
    },
    "speechify/simba-3.5": {
@@ -554,7 +554,7 @@
    },
    "x-ai/grok-voice-tts-1.0": {
     "aa": "SpaceXAI TTS",
-    "elo": 1166,
+    "elo": 1167,
     "via": "openrouter feed"
    }
   },
@@ -1197,27 +1197,27 @@
   ],
   "text-to-speech": [
    {
-    "elo": 1348,
+    "elo": 1346,
     "id": "d5b70ea1-06c1-4bcf-a77a-dc47f0e81e91",
     "name": "Mistral Voxtral 3.1 TTS"
    },
    {
-    "elo": 1309,
+    "elo": 1308,
     "id": "2b4a0975-2444-413e-a68d-8085651556b5",
     "name": "MOSS-TTS-2.0-Pro-Preview"
    },
    {
-    "elo": 1301,
+    "elo": 1300,
     "id": "ea2dcac4-5e02-470c-a0ab-04253f86746b",
     "name": "Lightning V3.1 Pro (Oct 2026)"
    },
    {
-    "elo": 1297,
+    "elo": 1298,
     "id": "d03dbdcb-d7b8-4bc9-aa3e-90a9e6cb43be",
     "name": "Sonic 3.6"
    },
    {
-    "elo": 1277,
+    "elo": 1278,
     "id": "359b0666-ac70-4eb2-9804-c2bd02e06f9a",
     "name": "Realtime TTS-2"
    },
@@ -1237,12 +1237,12 @@
     "name": "Breeze TTS 2"
    },
    {
-    "elo": 1219,
+    "elo": 1218,
     "id": "b8ae91a5-c9c0-4972-9b31-293bce09c984",
     "name": "StepAudio 2.5 TTS (Aug 2026)"
    },
    {
-    "elo": 1217,
+    "elo": 1218,
     "id": "2921a8a0-35f6-483d-b183-0c8a1c8bab30",
     "name": "v3 Conversational"
    },
@@ -1257,12 +1257,12 @@
     "name": "Mistral Voxtral 3 TTS"
    },
    {
-    "elo": 1198,
+    "elo": 1199,
     "id": "bddcb936-9715-4242-a936-510d8f276e4c",
     "name": "Sonic 3.5"
    },
    {
-    "elo": 1182,
+    "elo": 1183,
     "id": "bbc80a38-96a7-4fc2-ac14-64e6f2d7ea85",
     "name": "Luna TTS"
    },
@@ -1282,17 +1282,17 @@
     "name": "Fish Audio S2.1 Pro (Oct 2026)"
    },
    {
-    "elo": 1175,
+    "elo": 1174,
     "id": "ca36ae0c-ad25-43bb-b4fe-d2a6378c0e10",
     "name": "Ming-3.0-tts"
    },
    {
-    "elo": 1172,
+    "elo": 1171,
     "id": "0a3ad21b-24f0-45f6-b254-019f58fdef4c",
     "name": "Gradium TTS (Sep 2026)"
    },
    {
-    "elo": 1158,
+    "elo": 1157,
     "id": "59719e55-ec01-44c4-8c40-8ec20242520d",
     "name": "Azure HD 2.5"
    },
@@ -1307,7 +1307,7 @@
     "name": "Gradium TTS (Aug 2026)"
    },
    {
-    "elo": 1149,
+    "elo": 1148,
     "id": "06e8b0ac-d729-4e81-a9d9-bf5730451311",
     "name": "Falcon 2.1"
    },
@@ -1338,13 +1338,13 @@
    },
    {
     "elo": 1125,
-    "id": "0b68ecd2-8ad5-4035-bafc-e76e61bb536b",
-    "name": "Speech 2.6 HD"
-   },
-   {
-    "elo": 1124,
     "id": "4d22c37d-8a05-4865-a7a4-9f3b3b6f8249",
     "name": "Coda v2"
+   },
+   {
+    "elo": 1125,
+    "id": "0b68ecd2-8ad5-4035-bafc-e76e61bb536b",
+    "name": "Speech 2.6 HD"
    },
    {
     "elo": 1115,
@@ -1403,13 +1403,13 @@
    },
    {
     "elo": 1086,
-    "id": "6d2c7daa-7585-4b85-b1db-239c1c29b9a3",
-    "name": "Speech 2.6"
+    "id": "953aeced-7f15-4a02-a2f5-3c9cfccbbb39",
+    "name": "Speech-02-Turbo"
    },
    {
     "elo": 1086,
-    "id": "953aeced-7f15-4a02-a2f5-3c9cfccbbb39",
-    "name": "Speech-02-Turbo"
+    "id": "6d2c7daa-7585-4b85-b1db-239c1c29b9a3",
+    "name": "Speech 2.6"
    },
    {
     "elo": 1075,
@@ -1423,13 +1423,13 @@
    },
    {
     "elo": 1072,
-    "id": "0707d10e-e111-484c-8fd5-5dbb0a78029e",
-    "name": "T2A-01-HD"
-   },
-   {
-    "elo": 1071,
     "id": "99365f44-415e-4ff2-94c9-59b8b2ec5847",
     "name": "GPT-Realtime-2"
+   },
+   {
+    "elo": 1072,
+    "id": "0707d10e-e111-484c-8fd5-5dbb0a78029e",
+    "name": "T2A-01-HD"
    },
    {
     "elo": 1069,
@@ -1463,16 +1463,16 @@
    },
    {
     "elo": 1051,
-    "id": "5d986332-116b-470b-84d4-4d9bf33cc7a9",
-    "name": "Maya 2 Flash"
-   },
-   {
-    "elo": 1051,
     "id": "abdcf494-6c73-4574-ade9-6672cdb21936",
     "name": "MiMo-V2.5-TTS"
    },
    {
-    "elo": 1049,
+    "elo": 1051,
+    "id": "5d986332-116b-470b-84d4-4d9bf33cc7a9",
+    "name": "Maya 2 Flash"
+   },
+   {
+    "elo": 1050,
     "id": "291fe690-9bbd-452b-a352-87edab0c90b6",
     "name": "Maya 2 Global"
    },
@@ -1522,9 +1522,14 @@
     "name": "Azure Neural"
    },
    {
-    "elo": 1031,
+    "elo": 1030,
     "id": "49dc49c3-828e-4af5-8527-49606b4f6e14",
     "name": "Higgs Audio V3 TTS"
+   },
+   {
+    "elo": 1029,
+    "id": "c8c8fcf1-03cb-4b63-a6c9-d72cab227b3f",
+    "name": "T2A-01-Turbo"
    },
    {
     "elo": 1029,
@@ -1533,11 +1538,6 @@
    },
    {
     "elo": 1029,
-    "id": "c8c8fcf1-03cb-4b63-a6c9-d72cab227b3f",
-    "name": "T2A-01-Turbo"
-   },
-   {
-    "elo": 1028,
     "id": "c8b0b07c-26a7-444c-a8ff-c412a3d433b7",
     "name": "MAI-Voice-1"
    },
@@ -1547,7 +1547,7 @@
     "name": "Chatterbox"
    },
    {
-    "elo": 1006,
+    "elo": 1005,
     "id": "51bcb5a8-e358-499e-a0c9-139f6c1cbd78",
     "name": "Raon SpeechLM"
    },
@@ -1577,7 +1577,7 @@
     "name": "Qwen3 TTS Flash"
    },
    {
-    "elo": 941,
+    "elo": 940,
     "id": "55912533-f2de-48e4-8318-990c435f1401",
     "name": "Neuphonic TTS"
    },
@@ -1632,7 +1632,7 @@
     "name": "Noiz TTS"
    },
    {
-    "elo": 853,
+    "elo": 851,
     "id": "b148f186-c840-4867-8626-c55debc69533",
     "name": "Airy TTS"
    },
@@ -1800,5 +1800,5 @@
    }
   ]
  },
- "updated_at": "2026-12-24T22:01:33Z"
+ "updated_at": "2026-12-27T21:28:31Z"
 }
