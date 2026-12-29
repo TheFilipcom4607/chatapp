@@ -23,7 +23,11 @@ struct RootView: View {
                         .padding(.horizontal, 18)
                         .padding(.vertical, 11)
                         .glassCapsule(interactive: false)
+                        #if os(iOS)
+                        .padding(.top, 56) // below the chat's 44pt top bar, not over the model name
+                        #else
                         .padding(.top, 8)
+                        #endif
                     Spacer()
                 }
                 .transition(.move(edge: .top).combined(with: .opacity))
@@ -54,6 +58,7 @@ struct RootView: View {
 /// beside the chat on the Mac.
 struct MainView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
     @State private var dragOffset: CGFloat = 0
     @State private var isDragging = false
     /// Whether the swipe that started at `start` belongs to a code block or scrubber, decided on its
@@ -74,6 +79,14 @@ struct MainView: View {
         }
         .fullScreenCover(item: $app.viewingImage) { item in
             ImageViewer(item: item)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                dragOffset = 0
+                isDragging = false
+                swipeClaim = nil
+                SidebarSwipe.isHeld = false
+            }
         }
     }
 

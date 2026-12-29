@@ -184,14 +184,15 @@ final class ReadAloudPlayer {
 
     private func playNext() {
         guard let id = currentID else { return }
-        guard !queue.isEmpty else {
-            playingID = nil
-            // Still making the next piece: the spinner shows until it's ready. Otherwise, done.
-            if loadingID == nil { currentID = nil }
-            return
+        while !queue.isEmpty {
+            let item = queue.removeFirst()
+            if audio.play(url: MediaStore.url(for: item)) {
+                playingID = id
+                return
+            }
         }
-        let item = queue.removeFirst()
-        playingID = id
-        audio.play(url: MediaStore.url(for: item))
+        playingID = nil
+        // Still making the next piece: the spinner shows until it's ready. Otherwise, done.
+        if loadingID == nil { currentID = nil }
     }
 }

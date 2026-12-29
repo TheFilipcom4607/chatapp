@@ -72,8 +72,14 @@ struct FavoritesEditorView: View {
         let trial = settings.isTrial(id)
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
+                Text(catalog.displayName(id)).font(.subheadline.weight(.semibold)).lineLimit(1)
+                // The badge goes on the provider line, so it doesn't cut the model's name short.
                 HStack(spacing: 6) {
-                    Text(catalog.displayName(id)).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    if let model {
+                        Text(model.providerName)
+                            .font(.caption)
+                            .foregroundStyle(Theme.textSecondary)
+                    }
                     if id == settings.defaultModelID {
                         Text("DEFAULT")
                             .font(.readout(.caption2, weight: .semibold))
@@ -82,11 +88,6 @@ struct FavoritesEditorView: View {
                             .padding(.vertical, 2)
                             .background(Theme.accent, in: Capsule())
                     }
-                }
-                if let model {
-                    Text(model.providerName)
-                        .font(.caption)
-                        .foregroundStyle(Theme.textSecondary)
                 }
             }
             Spacer()

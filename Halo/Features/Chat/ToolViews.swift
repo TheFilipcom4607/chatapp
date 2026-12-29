@@ -436,10 +436,10 @@ struct ChipPicker: View {
     var body: some View {
         HStack(spacing: 8) {
             if let title {
+                // Same type as the card's "1 image" and toggle rows below.
                 Text(title)
-                    .font(.caption)
-                    .foregroundStyle(Theme.textTertiary)
-                    .frame(width: 46, alignment: .leading)
+                    .font(.subheadline)
+                    .frame(width: 60, alignment: .leading)
             }
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -891,6 +891,7 @@ struct VideoCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.hairline))
             .onAppear { if player == nil { player = AVPlayer(url: MediaStore.url(for: item)) } }
+            .onDisappear { player?.pause() }
             .contextMenu {
                 ShareLink(item: MediaStore.url(for: item)) { Label("Share video", systemImage: "square.and.arrow.up") }
             }
@@ -979,6 +980,7 @@ struct WaveformScrubber: View {
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { seek(Self.fraction($0.location.x, width), true) })
             .gesture(HorizontalPan { x, done in seek(Self.fraction(x, width), done) })
+            .onDisappear { SidebarSwipe.isHeld = false }
         }
         .accessibilityElement()
         .accessibilityLabel("Playback position")
@@ -1098,6 +1100,10 @@ final class AudioController: NSObject, AVAudioPlayerDelegate {
     private var player: AVAudioPlayer?
     private var timer: Timer?
 
+    deinit {
+        timer?.invalidate()
+    }
+
     /// The total length until playback starts, then where it is; `scrub` (0…1) shows the finger's spot.
     func timeLabel(at scrub: Double? = nil) -> String {
         let t = scrub.map { $0 * duration } ?? (isPlaying || current > 0 ? current : duration)
@@ -1120,18 +1126,24 @@ final class AudioController: NSObject, AVAudioPlayerDelegate {
         duration = p.duration
     }
 
-    func toggle(url: URL) {
+    @discardableResult
+    func toggle(url: URL) -> Bool {
         prepare(url: url)
-        guard let player else { return }
+        guard let player else { return false }
         if player.isPlaying {
             player.pause()
             isPlaying = false
             timer?.invalidate()
+            timer = nil
+            return false
         } else {
             #if os(iOS)
             try? AVAudioSession.sharedInstance().setActive(true)
             #endif
-            player.play()
+            guard player.play() else {
+                isPlaying = false
+                return false
+            }
             isPlaying = true
             timer?.invalidate()
             timer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
@@ -1139,20 +1151,25 @@ final class AudioController: NSObject, AVAudioPlayerDelegate {
                 self.current = p.currentTime
                 self.progress = p.duration > 0 ? p.currentTime / p.duration : 0
             }
+            return true
         }
     }
 
     /// Plays `url` from the start, replacing whatever was loaded.
-    func play(url: URL) {
+    @discardableResult
+    func play(url: URL) -> Bool {
         stop()
         player = nil
-        toggle(url: url)
+        return toggle(url: url)
     }
 
     func stop() {
         player?.stop()
         timer?.invalidate()
+        timer = nil
         isPlaying = false
+        progress = 0
+        current = 0
     }
 
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
@@ -1184,7 +1201,7 @@ struct CodeRunCard: View {
                         Image(systemName: state.status == .failed ? "exclamationmark.circle" : "terminal")
                             .foregroundStyle(state.status == .failed ? Theme.negative : Theme.textSecondary)
                     }
-                    Text(language.capitalized).font(.footnote.weight(.semibold))
+                    Text(CodeRunner.displayName(language)).font(.footnote.weight(.semibold))
                     Text(state.summary ?? "Running…").font(.footnote).foregroundStyle(Theme.textSecondary)
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -1473,7 +1490,7 @@ struct ToolDraftCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     Spinner(size: 13)
-                    Text("Writing \(fields["language"]?.capitalized ?? "code")").font(.footnote.weight(.medium)).foregroundStyle(Theme.textSecondary)
+                    Text("Writing \(fields["language"].map(CodeRunner.displayName) ?? "code")").font(.footnote.weight(.medium)).foregroundStyle(Theme.textSecondary)
                 }
                 if !code.isEmpty {
                     CodeBlockView(language: fields["language"] ?? "python", code: code, isStreaming: true)

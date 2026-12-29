@@ -31,18 +31,27 @@ enum HTMLTemplates {
       return readyPromise;
     }
     ready().catch(() => {});
-    // Writes the chat's attached files into the Pyodide filesystem at /attachments/<name>, skipping
-    // ones already there at the same size (a rerun shouldn't copy megabytes again).
+    // Syncs the chat's attached files into the Pyodide filesystem at /attachments/<name>, removing
+    // stale files from other chats and skipping ones already mounted with the same id.
     window.haloMount = async function(files) {
-      if (!files || !files.length) return;
+      const list = files || [];
       const py = await ready();
-      if (!py.FS.analyzePath('/attachments').exists) py.FS.mkdir('/attachments');
+      const exists = py.FS.analyzePath('/attachments').exists;
+      if (!list.length && !exists) return;
+      if (!exists) py.FS.mkdir('/attachments');
       window.haloMounted = window.haloMounted || {};
-      for (const f of files) {
-        if (window.haloMounted[f.name] === f.size) continue;
+      const wanted = new Set(list.map(f => f.name));
+      for (const existing of py.FS.readdir('/attachments')) {
+        if (existing === '.' || existing === '..' || wanted.has(existing)) continue;
+        try { py.FS.unlink('/attachments/' + existing); } catch (_) {}
+        delete window.haloMounted[existing];
+      }
+      for (const f of list) {
+        const key = f.id || String(f.size);
+        if (window.haloMounted[f.name] === key) continue;
         const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
         py.FS.writeFile('/attachments/' + f.name, bytes);
-        window.haloMounted[f.name] = f.size;
+        window.haloMounted[f.name] = key;
       }
     };
     window.haloRunPython = async function(code, files) {

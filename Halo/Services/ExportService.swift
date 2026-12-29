@@ -237,8 +237,11 @@ enum ExportService {
                 m.toolState = md.toolState
                 m.annotations = md.annotations ?? []
                 m.cost = md.cost
-                // A reply that was still streaming when the backup was made can't finish now.
-                if let status = md.status { m.statusRaw = status == MessageStatus.streaming.rawValue ? MessageStatus.cancelled.rawValue : status }
+                // A reply that was still streaming or in the background when the backup was made can't finish now.
+                if let status = md.status {
+                    m.statusRaw = (status == MessageStatus.streaming.rawValue || status == MessageStatus.background.rawValue)
+                        ? MessageStatus.cancelled.rawValue : status
+                }
                 m.errorText = md.errorText
                 m.usage = md.usage
                 m.reasoningDetails = md.reasoningDetails ?? []

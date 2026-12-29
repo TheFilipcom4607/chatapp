@@ -31,6 +31,14 @@ struct ArtifactCanvasView: View {
                         }
                 } else {
                     ContentUnavailableView("Artifact not found", systemImage: "doc.questionmark")
+                        .toolbar {
+                            ToolbarItem(placement: .topBarLeading) {
+                                Button { dismiss() } label: { Image(systemName: "xmark") }
+                            }
+                        }
+                        .macSheetBar("Document", leading: {
+                            Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel("Close")
+                        })
                 }
             }
             .inlineNavigationTitle()

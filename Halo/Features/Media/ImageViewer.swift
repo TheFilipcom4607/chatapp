@@ -112,6 +112,7 @@ struct ImageViewer: View {
 
     /// Keep a zoomed image reachable, even after a long drag or pinching back out.
     private func bounded(_ proposed: CGSize, image: CGSize) -> CGSize {
+        guard image.width > 0, image.height > 0, viewport.width > 0, viewport.height > 0 else { return .zero }
         let fit = min(viewport.width / image.width, viewport.height / image.height)
         let x = max(0, (image.width * fit * scale - viewport.width) / 2)
         let y = max(0, (image.height * fit * scale - viewport.height) / 2)

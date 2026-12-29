@@ -157,34 +157,37 @@ enum DeviceTools {
 
     // MARK: Links into apps
 
+    private static func queryValueEncoded(_ s: String) -> String {
+        s.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&+=?"))) ?? s
+    }
+
     static func openInApp(_ args: JSONValue) -> ToolOutcome {
         let app = (args["app"]?.stringValue ?? "").lowercased()
         let query = args["query"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let given = args["url"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        func encoded(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&+=?"))) ?? s }
         let link: String
         let name: String
         switch app {
         case "maps":
             guard !query.isEmpty else { return .failure("Give a place or search for Maps.", summary: "Nothing to open") }
-            link = "https://maps.apple.com/?q=\(encoded(query))"
+            link = "https://maps.apple.com/?q=\(queryValueEncoded(query))"
             name = "Maps"
         case "safari":
             if let url = URL(string: given), url.scheme == "https" {
                 link = url.absoluteString
             } else if !query.isEmpty {
-                link = "x-web-search://?\(encoded(query))"
+                link = "x-web-search://?\(queryValueEncoded(query))"
             } else {
                 return .failure("Give an https:// URL or a search for Safari.", summary: "Nothing to open")
             }
             name = "Safari"
         case "music":
             guard !query.isEmpty else { return .failure("Give a song, artist or album to search for.", summary: "Nothing to open") }
-            link = "https://music.apple.com/search?term=\(encoded(query))"
+            link = "https://music.apple.com/search?term=\(queryValueEncoded(query))"
             name = "Music"
         case "shortcuts":
             guard !query.isEmpty else { return .failure("Give the shortcut's name.", summary: "Nothing to open") }
-            link = "shortcuts://run-shortcut?name=\(encoded(query))"
+            link = "shortcuts://run-shortcut?name=\(queryValueEncoded(query))"
             name = "Shortcuts"
         default:
             return .failure("Unknown app \(app). Use maps, safari, music or shortcuts.", summary: "Unknown app")
@@ -324,7 +327,7 @@ enum DeviceTools {
                                summary: "\(items.count) place\(items.count == 1 ? "" : "s")",
                                card: ToolCard(symbol: "map", title: query.capitalized(with: nil), subtitle: near.isEmpty ? "Nearby" : "Near \(near)",
                                               rows: rows, buttonTitle: "Open in Maps",
-                                              buttonURL: "https://maps.apple.com/?q=\(query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query)"
+                                              buttonURL: "https://maps.apple.com/?q=\(queryValueEncoded(query))"
                                                 + (center.map { String(format: "&sll=%.4f,%.4f", $0.coordinate.latitude, $0.coordinate.longitude) } ?? "")))
         } catch {
             return .failure("Maps search failed: \(error.modelDescription)", summary: "Search failed")
@@ -397,7 +400,7 @@ enum DeviceTools {
 
     private static func mapsLink(for item: MKMapItem) -> String? {
         let c = item.location.coordinate
-        let name = (item.name ?? "").addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        let name = queryValueEncoded(item.name ?? "")
         return String(format: "https://maps.apple.com/?q=%@&ll=%.5f,%.5f", name, c.latitude, c.longitude)
     }
 
@@ -506,8 +509,9 @@ enum DeviceTools {
             let allDay = args["all_day"]?.boolValue ?? start?.dateOnly ?? false
             let begin = start?.date ?? nextHour()
             params.start = begin
+            // EventKit and the approval card's end date are inclusive for all-day events.
             params.end = FlexibleDate.parse(args["end"]?.stringValue)?.date
-                ?? (allDay ? Calendar.current.date(byAdding: .day, value: 1, to: begin) : begin.addingTimeInterval(3600))
+                ?? (allDay ? begin : begin.addingTimeInterval(3600))
             params.allDay = allDay
             params.location = args["location"]?.stringValue
             params.listName = args["calendar"]?.stringValue
@@ -526,13 +530,16 @@ enum DeviceTools {
             event.isAllDay = params.allDay == true
             if let loc = params.location, !loc.isEmpty { event.location = loc }
             if let notes = params.notes, !notes.isEmpty { event.notes = notes }
-            event.calendar = writableCalendar(params.listName, type: .event) ?? eventStore.defaultCalendarForNewEvents
+            guard let calendar = writableCalendar(params.listName, type: .event) ?? eventStore.defaultCalendarForNewEvents else {
+                return .failure("There's no calendar to add to.", summary: "Not added")
+            }
+            event.calendar = calendar
             try eventStore.save(event, span: .thisEvent)
             let when = event.isAllDay ? start.formatted(date: .complete, time: .omitted) : eventTime(event)
-            return ToolOutcome(text: "Added \"\(event.title ?? "")\" to the calendar \(event.calendar.title): \(when).",
+            return ToolOutcome(text: "Added \"\(event.title ?? "")\" to the calendar \(calendar.title): \(when).",
                                summary: "Added to Calendar",
                                card: ToolCard(symbol: "calendar.badge.checkmark", title: event.title ?? "Event",
-                                              subtitle: "\(when) · \(event.calendar.title)", buttonTitle: "Open Calendar",
+                                              subtitle: "\(when) · \(calendar.title)", buttonTitle: "Open Calendar",
                                               buttonURL: "calshow:\(Int(start.timeIntervalSinceReferenceDate))"))
         } catch {
             return .failure("Couldn't add the event: \(error.modelDescription)", summary: "Not added")
@@ -597,6 +604,7 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private var authWaiters: [CheckedContinuation<Void, Never>] = []
     private var fixWaiters: [CheckedContinuation<CLLocation, Error>] = []
+    private var timeoutTask: Task<Void, Never>?
     private var lastFix: CLLocation?
 
     struct Denied: LocalizedError {
@@ -628,14 +636,18 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
             fixWaiters.append(continuation)
             guard fixWaiters.count == 1 else { return }
             manager.requestLocation()
-            Task { [weak self] in
+            timeoutTask?.cancel()
+            timeoutTask = Task { [weak self] in
                 try? await Task.sleep(nanoseconds: 20_000_000_000)
+                guard !Task.isCancelled else { return }
                 self?.resolveFix(.failure(TimedOut()))
             }
         }
     }
 
     private func resolveFix(_ result: Result<CLLocation, Error>) {
+        timeoutTask?.cancel()
+        timeoutTask = nil
         let waiters = fixWaiters
         fixWaiters = []
         if case .success(let location) = result { lastFix = location }

@@ -85,8 +85,9 @@ final class ShareModel {
     /// Fits within 2048 points on the long side, as the app's own attachments do.
     private static func jpeg(_ image: UIImage) -> Data? {
         let size = image.size
-        let scale = min(1, 2048 / max(size.width, size.height, 1))
-        let target = CGSize(width: floor(size.width * scale), height: floor(size.height * scale))
+        guard size.width > 0, size.height > 0 else { return nil }
+        let scale = min(1, 2048 / max(size.width, size.height))
+        let target = CGSize(width: max(1, floor(size.width * scale)), height: max(1, floor(size.height * scale)))
         let format = UIGraphicsImageRendererFormat.default()
         format.scale = 1
         return UIGraphicsImageRenderer(size: target, format: format).image { _ in
@@ -130,7 +131,7 @@ struct ShareView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Send to Halo") { model.send() }
                             .fontWeight(.semibold)
-                            .disabled(model.isLoading || (model.isEmpty && model.note.trimmingCharacters(in: .whitespaces).isEmpty))
+                            .disabled(model.isLoading || (model.isEmpty && model.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
                     }
                 }
             }

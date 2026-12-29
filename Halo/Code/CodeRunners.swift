@@ -42,6 +42,15 @@ enum CodeRunner {
     static let javascriptTimeLimit: TimeInterval = 30
     static let pythonTimeLimit: TimeInterval = 300   // includes downloading Pyodide and packages on first use
 
+    /// "JavaScript", not `capitalized`'s "Javascript".
+    static func displayName(_ language: String) -> String {
+        switch SyntaxTokenizer.normalize(language) {
+        case "javascript": return "JavaScript"
+        case "typescript": return "TypeScript"
+        default: return language.capitalized
+        }
+    }
+
     static func run(language: String, code: String, files: [SandboxFile] = []) async -> CodeRunResult {
         let start = Date()
         switch SyntaxTokenizer.normalize(language) {
@@ -329,7 +338,7 @@ final class PythonRuntime: NSObject, WKNavigationDelegate {
         await ensureLoaded()
         guard loaded else { return CodeRunResult(error: "Couldn't load the Python runtime. Check your connection.") }
         let webView = self.webView
-        let payload = files.map { ["name": $0.name, "size": $0.size, "data": $0.data.base64EncodedString()] }
+        let payload = files.map { ["id": $0.id, "name": $0.name, "size": $0.size, "data": $0.data.base64EncodedString()] }
         let outcome = await Deadline.race(seconds: timeLimit) { @MainActor in
             await PythonRuntime.evaluate(code, files: payload, in: webView, start: start)
         }

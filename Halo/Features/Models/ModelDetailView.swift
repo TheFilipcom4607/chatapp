@@ -219,7 +219,7 @@ struct ModelDetailView: View {
         let scores = catalog.effortScores(for: model)
         let order = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
         let efforts = order.filter { scores[$0] != nil }
-        if efforts.count >= 2, let top = scores.values.max() {
+        if efforts.count >= 2, let top = scores.values.max(), top > 0 {
             Section {
                 ForEach(efforts, id: \.self) { effort in
                     ScoreBar(title: EffortMenu.label(effort), value: "IQ \(EffortMenu.score(scores[effort]!))",

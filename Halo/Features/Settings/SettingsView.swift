@@ -334,12 +334,14 @@ private struct KeysSettingsView: View {
             }
             Section {
                 HStack {
+                    let trimmed = managementKey.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let stored = KeyStore.shared.managementKey ?? ""
                     SecureField("Optional", text: $managementKey)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .onSubmit(saveManagementKey)
-                    if !managementKey.isEmpty && managementKey != (KeyStore.shared.managementKey ?? "") {
-                        Button("Save", action: saveManagementKey)
+                    if trimmed != stored {
+                        Button(trimmed.isEmpty ? "Remove" : "Save", action: saveManagementKey)
                     }
                 }
                 if let err = account.creditsError {
@@ -359,7 +361,9 @@ private struct KeysSettingsView: View {
     }
 
     private func saveManagementKey() {
-        KeyStore.shared.managementKey = managementKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = managementKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        managementKey = trimmed
+        KeyStore.shared.managementKey = trimmed.isEmpty ? nil : trimmed
         Haptics.success()
         Task { await account.refresh() }
     }

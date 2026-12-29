@@ -8,7 +8,7 @@ final class ChatPolishTests: XCTestCase {
     private var context: ModelContext!
 
     override func setUp() async throws {
-        container = try ModelContainer(for: Conversation.self, Message.self, Persona.self,
+        container = try ModelContainer(for: Conversation.self, Message.self, Persona.self, Artifact.self, UsageRecord.self,
                                        configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         context = container.mainContext
     }
@@ -420,5 +420,66 @@ final class ChatPolishTests: XCTestCase {
         XCTAssertTrue(total(wanted: 3, perCall: 2) == (3, 2))
         XCTAssertTrue(total(wanted: 4, perCall: 1) == (4, 4))
         XCTAssertTrue(total(wanted: 2, perCall: 4) == (2, 1))
+    }
+
+    func testUpdateArtifactDoesNotCrossConversations() throws {
+        let first = Conversation(modelID: "m")
+        let second = Conversation(modelID: "m")
+        context.insert(first)
+        context.insert(second)
+        let artifact = Artifact(title: "Secret", kind: .markdown, language: nil, content: "original", conversationID: first.id)
+        context.insert(artifact)
+        let msg = append(.tool, "", to: second, tool: .running)
+        try context.save()
+
+        let client = OpenRouterClient(keyProvider: { nil })
+        let engine = ChatEngine(client: client, catalog: ModelCatalog(client: client), settings: AppSettings(),
+                                account: AccountStore(client: client), context: context)
+        engine.tools.updateArtifact(msg, args: ["artifact_id": .string(artifact.id.uuidString), "content": "overwritten"], conversation: second)
+        XCTAssertEqual(artifact.latestContent, "original")
+        XCTAssertEqual(msg.toolState?.status, .failed)
+    }
+
+    func testSandboxFilesCarryUniqueIDsAcrossChats() throws {
+        let a = try MediaStore.save(Data("12345".utf8), kind: .text, mimeType: "text/plain", ext: "csv", originalName: "data.csv")
+        let b = try MediaStore.save(Data("abcde".utf8), kind: .text, mimeType: "text/plain", ext: "csv", originalName: "data.csv")
+        defer { MediaStore.delete(a); MediaStore.delete(b) }
+        let c1 = Conversation(modelID: "m"), c2 = Conversation(modelID: "m")
+        context.insert(c1); context.insert(c2)
+        let m1 = append(.user, "analyze", to: c1); m1.media = [a]
+        let m2 = append(.user, "analyze", to: c2); m2.media = [b]
+        let f1 = try XCTUnwrap(AttachmentBridge.files(in: c1).first)
+        let f2 = try XCTUnwrap(AttachmentBridge.files(in: c2).first)
+        XCTAssertEqual(f1.name, "data.csv")
+        XCTAssertEqual(f2.name, "data.csv")
+        XCTAssertEqual(f1.size, f2.size)
+        XCTAssertNotEqual(f1.id, f2.id)
+    }
+
+    func testImageDownscalerHandlesExtremeAspectRatioAndZeroSize() {
+        XCTAssertNil(ImageDownscaler.jpegData(from: PlatformImage()))
+        let panoramic = PlatformImage.render(size: CGSize(width: 4096, height: 2)) { ctx in
+            ctx.setFillColor(PlatformColor.white.cgColor)
+            ctx.fill(CGRect(x: 0, y: 0, width: 4096, height: 2))
+        }
+        let data = ImageDownscaler.jpegData(from: panoramic, maxDimension: 2048)
+        XCTAssertNotNil(data)
+        XCTAssertGreaterThan(data?.count ?? 0, 0)
+    }
+
+    func testBackupImportCancelsBackgroundReplies() throws {
+        let c = Conversation(modelID: "m")
+        context.insert(c)
+        append(.user, "Hello", to: c)
+        append(.assistant, "partial", to: c, status: .background)
+        try context.save()
+        let url = try ExportService.exportAll(context: context, includeMedia: false)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let target = try ModelContainer(for: Conversation.self, Message.self, Persona.self, Artifact.self, UsageRecord.self,
+                                        configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        XCTAssertEqual(try ExportService.importBackup(from: url, context: target.mainContext), 1)
+        let imported = try XCTUnwrap(try target.mainContext.fetch(FetchDescriptor<Conversation>()).first)
+        XCTAssertEqual(imported.orderedMessages.last?.status, .cancelled)
     }
 }

@@ -318,10 +318,13 @@ struct QuizCard: View {
                     } label: {
                         Label("Retry missed", systemImage: "arrow.uturn.backward")
                             .font(.subheadline.weight(.medium))
+                            .foregroundStyle(Theme.textPrimary)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 40)
+                            .frame(height: 42)
+                            .contentShape(.capsule)
+                            .glassEffect(.regular.interactive(), in: .capsule)
                     }
-                    .buttonStyle(.haloGlass)
+                    .buttonStyle(.plain)
                 }
                 Button {
                     update { $0.retry(onlyMistakes: false) }
@@ -329,10 +332,13 @@ struct QuizCard: View {
                 } label: {
                     Label("Start over", systemImage: "shuffle")
                         .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Theme.textPrimary)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 40)
+                        .frame(height: 42)
+                        .contentShape(.capsule)
+                        .glassEffect(.regular.interactive(), in: .capsule)
                 }
-                .buttonStyle(.haloGlass)
+                .buttonStyle(.plain)
             }
         }
     }

@@ -99,7 +99,11 @@ final class DictationService {
         isRecording = false
         level = 0
         #if os(iOS)
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio)
+        if ReadAloudPlayer.shared.playingID == nil {
+            try? session.setActive(false, options: .notifyOthersOnDeactivation)
+        }
         #endif
         Haptics.tap()
     }

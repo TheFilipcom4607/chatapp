@@ -2,6 +2,7 @@ import Foundation
 
 /// One attached file prepared for a sandbox: its name there and its bytes.
 struct SandboxFile: Sendable {
+    var id: String = ""
     var name: String
     var size: Int
     var data: Data
@@ -37,7 +38,7 @@ enum AttachmentBridge {
             guard let data = MediaStore.data(for: item), data.count <= maxFileBytes else { continue }
             guard total + data.count <= maxTotalBytes else { break }
             total += data.count
-            out.append(SandboxFile(name: name, size: data.count, data: data))
+            out.append(SandboxFile(id: item.id, name: name, size: data.count, data: data))
         }
         return out
     }

@@ -134,7 +134,8 @@ enum ImageSaver {
     /// Saves `item` (shown as `image`) and returns what to tell the user.
     static func save(_ image: PlatformImage, item: MediaItem) async -> String {
         #if os(iOS)
-        guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else {
+        let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        guard status == .authorized || status == .limited else {
             Haptics.warning()
             return "Allow Halo to add photos in Settings to save this image."
         }

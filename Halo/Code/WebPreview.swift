@@ -110,7 +110,7 @@ struct CodeRunSheet: View {
                 .padding(16)
             }
             .background(Theme.background)
-            .navigationTitle("Run \(language.capitalized)")
+            .navigationTitle("Run \(CodeRunner.displayName(language))")
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { Button { dismiss() } label: { Image(systemName: "xmark") } }
@@ -118,7 +118,7 @@ struct CodeRunSheet: View {
                     Button { Task { await run() } } label: { Image(systemName: "arrow.clockwise") }.disabled(running)
                 }
             }
-            .macSheetBar("Run \(language.capitalized)") {
+            .macSheetBar("Run \(CodeRunner.displayName(language))") {
                 Button { Task { await run() } } label: { Image(systemName: "arrow.clockwise") }
                     .disabled(running)
                     .accessibilityLabel("Run again")

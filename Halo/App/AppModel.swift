@@ -211,6 +211,9 @@ final class AppModel {
     }
 
     func signOut() {
+        sheet = nil
+        fullScreenArtifact = nil
+        viewingImage = nil
         KeyStore.shared.apiKey = nil
         KeyStore.shared.managementKey = nil
         account.clear()
@@ -346,6 +349,9 @@ final class AppModel {
         }
         scrollTarget = messageID
         currentConversationID = conversation.id
+        sheet = nil
+        fullScreenArtifact = nil
+        viewingImage = nil
         #if os(iOS)
         withAnimation(Motion.smooth) { sidebarOpen = false }
         #endif
@@ -506,6 +512,8 @@ final class AppModel {
         }
         guard !parts.isEmpty || !media.isEmpty else { return }
         sheet = nil
+        fullScreenArtifact = nil
+        viewingImage = nil
         newChat()
         var draft = composerDraft(for: nil) ?? ComposerDraft(text: "", attachments: [])
         draft.text = ([draft.text] + parts).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.joined(separator: "\n\n")

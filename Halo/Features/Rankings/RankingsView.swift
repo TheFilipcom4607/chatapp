@@ -368,7 +368,7 @@ struct RankingsView: View {
             case .latency: measured.filter { $0.1.ttft != nil }.sorted { $0.1.ttft! < $1.1.ttft! }
             }
             let top = sorted.prefix(15)
-            let best = speedSort == .throughput ? (top.first?.1.tps ?? 1) : (top.last?.1.ttft ?? 1)
+            let best = max(speedSort == .throughput ? (top.first?.1.tps ?? 1) : (top.last?.1.ttft ?? 1), 0.001)
             Section {
                 Picker("Sort", selection: $speedSort) {
                     ForEach(SpeedSort.allCases) { Text($0.rawValue).tag($0) }
@@ -676,7 +676,7 @@ private struct StackChart: View {
             }
         }
         .chartForegroundStyleScale(domain: domain, range: colors)
-        .chartYScale(domain: normalized ? 0...1 : 0...(Self.maxStack(points) * 1.05))
+        .chartYScale(domain: normalized ? 0...1 : 0...(max(Self.maxStack(points), 1) * 1.05))
         .chartLegend(position: .bottom, alignment: .leading, spacing: 10)
         .chartYAxis {
             AxisMarks(position: .leading) { value in
@@ -763,7 +763,7 @@ private struct Sparkline: View {
         }
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
-        .chartYScale(domain: 0...(values.max() ?? 1) * 1.05)
+        .chartYScale(domain: 0...(max(values.max() ?? 0, 1) * 1.05))
         .accessibilityHidden(true)
     }
 }

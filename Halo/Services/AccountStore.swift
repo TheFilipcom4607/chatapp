@@ -52,6 +52,7 @@ final class AccountStore {
             }
         } else {
             credits = nil
+            creditsError = nil
         }
         lastUpdated = .now
     }
@@ -59,5 +60,6 @@ final class AccountStore {
     func clear() {
         keyInfo = nil
         credits = nil
+        creditsError = nil
     }
 }

@@ -116,6 +116,13 @@ struct SpendDashboardView: View {
         .glassCard(cornerRadius: 18)
     }
 
+    private var shownKinds: [(kind: UsageKind, color: Color)] {
+        let colors: [UsageKind: Color] = [.chat: Theme.chartSeries[0], .image: Theme.chartSeries[1], .video: Theme.chartSeries[2],
+                                          .speech: Theme.chartSeries[3], .other: Theme.chartSeries[5]]
+        let present = Set(byDay.map(\.kind))
+        return UsageKind.allCases.filter(present.contains).map { ($0, colors[$0]!) }
+    }
+
     private var chartCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -136,13 +143,8 @@ struct SpendDashboardView: View {
                     .foregroundStyle(by: .value("Kind", item.kind.label))
                     .cornerRadius(4)
             }
-            .chartForegroundStyleScale([
-                UsageKind.chat.label: Theme.chartSeries[0],
-                UsageKind.image.label: Theme.chartSeries[1],
-                UsageKind.video.label: Theme.chartSeries[2],
-                UsageKind.speech.label: Theme.chartSeries[3],
-                UsageKind.other.label: Theme.chartSeries[5],
-            ])
+            // Only the kinds with spend in this range, so the legend has no keys without bars.
+            .chartForegroundStyleScale(domain: shownKinds.map(\.kind.label), range: shownKinds.map(\.color))
             .chartYAxis {
                 AxisMarks { v in
                     AxisGridLine().foregroundStyle(Theme.hairline)

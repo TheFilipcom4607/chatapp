@@ -125,6 +125,10 @@ final class DeviceToolsTests: XCTestCase {
 
         let allDay = DeviceTools.eventParams(["title": "Holiday", "start": "2026-12-24"], reminder: false)
         XCTAssertEqual(allDay.allDay, true)
+        XCTAssertEqual(allDay.end, allDay.start, "all-day end date is inclusive in EventKit")
+
+        let maps = DeviceTools.openInApp(["app": "maps", "query": "H&M + Cafe"])
+        XCTAssertEqual(maps.card?.buttonURL, "https://maps.apple.com/?q=H%26M%20%2B%20Cafe")
 
         let reminder = DeviceTools.eventParams(["title": "Call mum", "list": "Family"], reminder: true)
         XCTAssertNil(reminder.start)

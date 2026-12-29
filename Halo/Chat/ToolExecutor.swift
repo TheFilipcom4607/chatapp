@@ -309,9 +309,9 @@ final class ToolExecutor {
                 }
             }
         }
+        var items: [MediaItem] = []
+        var totalCost = 0.0
         do {
-            var items: [MediaItem] = []
-            var totalCost = 0.0
             // Repeat until the requested count is reached, asking each time only for what's missing.
             while items.count < wanted, !Task.isCancelled {
                 engine.imagePreviews[messageID] = nil
@@ -322,6 +322,20 @@ final class ToolExecutor {
                 // A call that came back with nothing would only be paid for again.
                 if made.isEmpty { break }
             }
+            if isGone(msg) || stoppedTools.contains(msg.id) {
+                items.forEach(MediaStore.delete)
+                if totalCost > 0 {
+                    engine.record(cost: totalCost, kind: .image, model: params.model,
+                                  conversation: isGone(msg) ? nil : conversation, message: isGone(msg) ? nil : msg)
+                }
+                return
+            }
+            guard !items.isEmpty else {
+                if totalCost > 0 {
+                    engine.record(cost: totalCost, kind: .image, model: params.model, conversation: conversation, message: msg)
+                }
+                throw OpenRouterError.stream("The image model returned no images.")
+            }
             msg.media = items
             catalog.recordImageCost(params.model, total: totalCost, count: items.count)
             engine.record(cost: totalCost, kind: .image, model: params.model, conversation: conversation, message: msg)
@@ -331,15 +345,32 @@ final class ToolExecutor {
                    summary: "\(items.count) image\(items.count == 1 ? "" : "s") · \(Money.format(totalCost))")
             Haptics.success()
         } catch {
+            if isGone(msg) || stoppedTools.contains(msg.id) {
+                items.forEach(MediaStore.delete)
+                if totalCost > 0 {
+                    engine.record(cost: totalCost, kind: .image, model: params.model,
+                                  conversation: isGone(msg) ? nil : conversation, message: isGone(msg) ? nil : msg)
+                }
+                return
+            }
+            if !items.isEmpty {
+                // Keep any images already generated and paid for in an earlier batch call.
+                msg.media = items
+                catalog.recordImageCost(params.model, total: totalCost, count: items.count)
+                engine.record(cost: totalCost, kind: .image, model: params.model, conversation: conversation, message: msg)
+            } else if totalCost > 0 {
+                engine.record(cost: totalCost, kind: .image, model: params.model, conversation: conversation, message: msg)
+            }
             var sent = ["model \(params.model)", refs.isEmpty ? "no reference images" : "\(refs.count) reference image(s), so an edit",
                         streaming ? "streamed" : "not streamed"]
             if let aspect { sent.append("aspect \(aspect)") }
             if let r = params.resolution { sent.append("size \(r)") }
             if let q = request.quality { sent.append("quality \(q)") }
+            let partialNote = items.isEmpty ? "" : " (\(items.count) of \(wanted) generated before the error, ids: \(items.map(\.refID).joined(separator: ", ")))"
             let text = Task.isCancelled ? "Image generation was interrupted."
-                : "Image generation failed: \(error.modelDescription)\n\n" + Self.mediaFailureNote(sent: sent, edit: !refs.isEmpty)
+                : "Image generation failed\(partialNote): \(error.modelDescription)\n\n" + Self.mediaFailureNote(sent: sent, edit: !refs.isEmpty)
             if !Task.isCancelled { Haptics.error() }
-            finish(msg, status: .failed, text: text, summary: "Failed", output: error.modelDescription)
+            finish(msg, status: .failed, text: text, summary: items.isEmpty ? "Failed" : "\(items.count)/\(wanted) · Failed", output: error.modelDescription)
         }
     }
 
@@ -494,12 +525,17 @@ final class ToolExecutor {
         let voice = speechVoice(args["voice"]?.stringValue, model: model)
         do {
             let result = try await synthesize(text, voice: voice, instructions: args["style_instructions"]?.stringValue, model: model)
+            if let generationID = result.generationID { recordSpeechCost(generationID: generationID, model: model, messageID: msg.id) }
+            guard !isGone(msg), !stoppedTools.contains(msg.id) else {
+                MediaStore.delete(result.item)
+                return
+            }
             msg.media = [result.item]
             let voiceLabel = voice.isEmpty ? "the model's own" : voice
             finish(msg, status: .done, text: "Speech generated (voice: \(voiceLabel)) and shown to the user as an audio player.",
                    summary: voice.isEmpty ? "Voice" : "Voice · \(voice)")
-            if let generationID = result.generationID { recordSpeechCost(generationID: generationID, model: model, messageID: msg.id) }
         } catch {
+            guard !isGone(msg), !stoppedTools.contains(msg.id) else { return }
             finish(msg, status: .failed, text: "Speech generation failed: \(error.modelDescription)", summary: "Failed", output: error.modelDescription)
         }
     }
@@ -580,6 +616,7 @@ final class ToolExecutor {
             let note = "Not mounted: " + skipped.joined(separator: "; ") + "."
             result.stderr = result.stderr.isEmpty ? note : result.stderr + "\n" + note
         }
+        guard !isGone(msg), !stoppedTools.contains(msg.id) else { return }
         var items: [MediaItem] = []
         for img in result.images {
             if let item = try? MediaStore.save(img, kind: .image, mimeType: "image/png", ext: "png", prompt: "Figure", model: "python") {
@@ -641,7 +678,7 @@ final class ToolExecutor {
         let idString = args["artifact_id"]?.stringValue ?? ""
         let all = engine.artifacts(in: conversation)
         // A wrong id falls back to the only artifact, never a guess among several.
-        let artifact = UUID(uuidString: idString).flatMap { engine.artifact(id: $0) }
+        let artifact = UUID(uuidString: idString).flatMap { uuid in all.first { $0.id == uuid } }
             ?? all.first(where: { $0.title.caseInsensitiveCompare(idString) == .orderedSame })
             ?? (all.count == 1 ? all.first : nil)
         guard let artifact else {

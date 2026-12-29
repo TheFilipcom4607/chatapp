@@ -257,7 +257,7 @@ struct RoutingSettingsView: View {
                 Text(details(ep))
                     .font(.readout(.caption2))
                     .foregroundStyle(Theme.textTertiary)
-                    .lineLimit(1)
+                    .lineLimit(2) // wraps beside a wide price instead of cutting off tok/s
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 3) {
@@ -319,7 +319,8 @@ struct RoutingSettingsView: View {
         if let latency = ep.latency { parts.append(String(format: "%.1fs", latency)) }
         // Nearly every host sits at 100%; only a dip is worth the room.
         if let uptime = ep.uptime, uptime < 99.5 { parts.append("\(Int(uptime.rounded()))% up") }
-        return parts.isEmpty ? "no stats" : parts.joined(separator: " · ")
+        // No-break spaces inside each part, so a wrapped line breaks between parts, never inside "94 tok/s".
+        return parts.isEmpty ? "no stats" : parts.map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: " · ")
     }
 
     // MARK: Actions

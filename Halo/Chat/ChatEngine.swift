@@ -22,6 +22,8 @@ final class ChatEngine {
     private var queuedApprovals: [UUID: [(messageID: UUID, params: ApprovalParams)]] = [:]
     /// Conversations whose tool batch became fully resolved (e.g. a decline) while busy.
     private var continueWhenIdle = Set<UUID>()
+    /// Conversations whose reply just handed off to `.background`; picked up if the app returned mid-drain.
+    private var handedOff = Set<UUID>()
     /// Conversations the user stopped; they are not resumed automatically until the user acts again.
     private var userStopped = Set<UUID>()
     private(set) var isAppActive = true
@@ -500,9 +502,15 @@ final class ChatEngine {
         }
         if !queued.isEmpty {
             continueWhenIdle.remove(id)
+            handedOff.remove(id)
             launchApproved(queued, in: conversation)
         } else if continueWhenIdle.remove(id) != nil {
+            handedOff.remove(id)
             continueIfReady(conversation)
+        } else if handedOff.remove(id) != nil, isAppActive {
+            // The app came back while the handoff was draining, so `appDidBecomeActive` ran before
+            // this turn freed up. Pick the background reply up now instead of leaving it spinning.
+            resumeBackgroundReplies()
         }
     }
 
@@ -674,6 +682,7 @@ final class ChatEngine {
                         handOff(request: req, assistant: assistant, conversation: conversation, inForeground: false)
                     }
                     // The copy may have finished already.
+                    handedOff.insert(conversation.id)
                     DispatchQueue.main.async { BackgroundRunner.shared.drainPendingResults() }
                     break
                 }
@@ -898,11 +907,14 @@ final class ChatEngine {
         message.reasoningDetails = outcome.reasoningDetails
         message.toolCalls = outcome.toolCalls
         message.annotations = outcome.annotations
-        if outcome.annotations.contains(where: { ($0["url_citation"]?["url"]?.stringValue).map(GroundingLinks.isRedirect) == true }) {
-            Task {
+        if outcome.annotations.contains(where: { a in
+            ((a["url_citation"] ?? a["web_search_citation"] ?? a)["url"]?.stringValue).map(GroundingLinks.isRedirect) == true
+        }) {
+            Task { [weak self] in
                 guard let resolved = await GroundingLinks.resolve(outcome.annotations) else { return }
+                guard let self, !message.isDeleted, message.modelContext != nil else { return }
                 message.annotations = resolved
-                save()
+                self.save()
             }
         }
         message.generationID = outcome.generationID

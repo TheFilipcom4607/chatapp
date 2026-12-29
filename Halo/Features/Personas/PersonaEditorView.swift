@@ -103,8 +103,15 @@ struct PersonaEditorView: View {
             if let personaID, let p = app.persona(id: personaID), !p.isBuiltin || app.personas.count > 1 {
                 Section {
                     Button("Delete persona", role: .destructive) {
+                        let deletedID = p.id
                         app.context.delete(p)
                         try? app.context.save()
+                        if app.settings.defaultPersonaID == deletedID.uuidString {
+                            app.settings.defaultPersonaID = app.personas.first?.id.uuidString
+                        }
+                        if app.draft.personaID == deletedID {
+                            app.resetDraft()
+                        }
                         dismiss()
                     }
                 }
@@ -153,15 +160,17 @@ struct PersonaEditorView: View {
     }
 
     private func save() {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty else { return }
         let p: Persona
         if let personaID, let existing = app.persona(id: personaID) {
             p = existing
         } else {
-            p = Persona(name: name, icon: icon, colorHex: color, systemPrompt: prompt, modelID: modelID, reasoningEffort: effort,
+            p = Persona(name: trimmedName, icon: icon, colorHex: color, systemPrompt: prompt, modelID: modelID, reasoningEffort: effort,
                         capabilities: Array(caps), alwaysSearch: searchMode == .always, isBuiltin: false, sortIndex: app.personas.count)
             app.context.insert(p)
         }
-        p.name = name
+        p.name = trimmedName
         p.icon = icon
         p.colorHex = color
         p.systemPrompt = prompt

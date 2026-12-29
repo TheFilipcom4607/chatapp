@@ -83,8 +83,9 @@ enum ImageDownscaler {
         // AppKit sizes are in points; a Retina screenshot is twice that in pixels.
         let size = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
         #endif
+        guard size.width > 0, size.height > 0 else { return nil }
         let scale = min(1, maxDimension / max(size.width, size.height))
-        let target = CGSize(width: floor(size.width * scale), height: floor(size.height * scale))
+        let target = CGSize(width: max(1, floor(size.width * scale)), height: max(1, floor(size.height * scale)))
         #if canImport(UIKit)
         let format = UIGraphicsImageRendererFormat.default()
         format.scale = 1
