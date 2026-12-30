@@ -18,7 +18,7 @@
    },
    "black-forest-labs/flux.2-flex": {
     "aa": "FLUX.2 [flex]",
-    "elo": 996,
+    "elo": 998,
     "via": "name"
    },
    "black-forest-labs/flux.2-klein-4b": {
@@ -53,12 +53,12 @@
    },
    "bytedance-seed/seedream-5-5": {
     "aa": "Seedream 5.5",
-    "elo": 1154,
+    "elo": 1153,
     "via": "name"
    },
    "google/gemini-2.5-flash-image": {
     "aa": "Nano Banana (Gemini 2.5 Flash Image)",
-    "elo": 982,
+    "elo": 983,
     "via": "name"
    },
    "google/gemini-3-pro-image": {
@@ -73,7 +73,7 @@
    },
    "google/gemini-3.1-flash-lite-image": {
     "aa": "Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image)",
-    "elo": 1054,
+    "elo": 1055,
     "via": "name"
    },
    "google/gemini-nano-banana-2.1": {
@@ -83,7 +83,7 @@
    },
    "google/gemini-nano-banana-3": {
     "aa": "Nano Banana 3",
-    "elo": 1189,
+    "elo": 1190,
     "via": "name"
    },
    "meta/muse-image": {
@@ -93,42 +93,42 @@
    },
    "meta/muse-image-2": {
     "aa": "Muse Image 2",
-    "elo": 1162,
+    "elo": 1161,
     "via": "name"
    },
    "microsoft/mai-image-2.6": {
     "aa": "MAI-Image-2.6",
-    "elo": 1155,
+    "elo": 1154,
     "via": "name"
    },
    "microsoft/mai-image-2.6-flash": {
     "aa": "MAI-Image-2.6-Flash",
-    "elo": 1148,
+    "elo": 1147,
     "via": "name"
    },
    "microsoft/mai-image-2.7": {
     "aa": "MAI-Image-2.7",
-    "elo": 1220,
+    "elo": 1219,
     "via": "name"
    },
    "microsoft/mai-image-2.7-flash": {
     "aa": "MAI-Image-2.7-Flash",
-    "elo": 1180,
+    "elo": 1181,
     "via": "name"
    },
    "openai/gpt-image-2": {
     "aa": "GPT Image 2 (high)",
-    "elo": 1148,
+    "elo": 1150,
     "via": "base name"
    },
    "openai/gpt-image-2.5-flare": {
     "aa": "GPT Image 2.5 Flare (max)",
-    "elo": 1190,
+    "elo": 1191,
     "via": "base name"
    },
    "openai/gpt-image-2.5-sunburst": {
     "aa": "GPT Image 2.5 Sunburst (max)",
-    "elo": 1206,
+    "elo": 1207,
     "via": "base name"
    },
    "openai/gpt-image-2.6-flare": {
@@ -138,7 +138,7 @@
    },
    "openai/gpt-image-2.6-sunburst": {
     "aa": "GPT Image 2.6 Sunburst (max)",
-    "elo": 1214,
+    "elo": 1215,
     "via": "base name"
    },
    "qwen/qwen-image-2.1-pro": {
@@ -158,12 +158,12 @@
    },
    "qwen/qwen-image-3-pro": {
     "aa": "Qwen-Image-3.0-Pro",
-    "elo": 1091,
+    "elo": 1090,
     "via": "override"
    },
    "x-ai/grok-imagine-image-2.0": {
     "aa": "Grok Imagine Image 2.0",
-    "elo": 1118,
+    "elo": 1119,
     "via": "name"
    }
   },
@@ -651,12 +651,12 @@
  "unmatched": {
   "image-editing": [
    {
-    "elo": 1197,
+    "elo": 1196,
     "id": "f6dad9d5-eeb6-4e3d-8e7c-d772727e9d29",
     "name": "Qwen-Image-3.5"
    },
    {
-    "elo": 1181,
+    "elo": 1180,
     "id": "c1c59bcb-5836-4bd0-aac8-09fdee960eec",
     "name": "Kling Image 4.0"
    },
@@ -666,7 +666,7 @@
     "name": "Krea 3 (Ultra)"
    },
    {
-    "elo": 1132,
+    "elo": 1131,
     "id": "5c408cba-eb9a-4806-a44c-1d77030e9990",
     "name": "H3-Image Highspeed"
    },
@@ -681,7 +681,7 @@
     "name": "MAI-Image-2.5"
    },
    {
-    "elo": 1124,
+    "elo": 1125,
     "id": "503fdcd1-5895-4145-8484-1ab301320f6d",
     "name": "MAI-Image-2.5-Pro"
    },
@@ -691,7 +691,7 @@
     "name": "Krea 3 (Fast)"
    },
    {
-    "elo": 1106,
+    "elo": 1105,
     "id": "7c9dfc60-7a3f-4ff9-98f8-05633c3d22cf",
     "name": "HiDream-O1-Edit-2.0"
    },
@@ -699,11 +699,6 @@
     "elo": 1096,
     "id": "e23a6328-1441-4633-b53c-bb2c40c5a647",
     "name": "MAI-Image-2.5-Flash"
-   },
-   {
-    "elo": 1089,
-    "id": "ac3abb25-ef1d-43be-967e-9cd48d9d786a",
-    "name": "HunyuanImage 3.5 (Preview)"
    },
    {
     "elo": 1089,
@@ -716,12 +711,17 @@
     "name": "Fibo 2.0"
    },
    {
+    "elo": 1088,
+    "id": "ac3abb25-ef1d-43be-967e-9cd48d9d786a",
+    "name": "HunyuanImage 3.5 (Preview)"
+   },
+   {
     "elo": 1082,
     "id": "dea37206-747e-49f3-8bed-6541ca505d03",
     "name": "Qwen-Image-2.1"
    },
    {
-    "elo": 1076,
+    "elo": 1075,
     "id": "a71a9c1d-a20f-4237-8e36-8a58558e2edc",
     "name": "Luma UNI 1 Max"
    },
@@ -736,7 +736,7 @@
     "name": "Ideogram 4.5 (High)"
    },
    {
-    "elo": 1057,
+    "elo": 1056,
     "id": "16e22800-1485-4b5f-b28c-bf802ca160ac",
     "name": "Qwen Image 2.0 Pro (2026-04-22)"
    },
@@ -751,14 +751,14 @@
     "name": "Luma UNI 1"
    },
    {
-    "elo": 1042,
-    "id": "c8a7698c-a595-476d-a56b-8b3ef4f239b7",
-    "name": "Wan 2.6 Image"
-   },
-   {
     "elo": 1041,
     "id": "7795ac1e-7098-4dc0-9507-cfa8478cda6d",
     "name": "Wan 2.7"
+   },
+   {
+    "elo": 1041,
+    "id": "c8a7698c-a595-476d-a56b-8b3ef4f239b7",
+    "name": "Wan 2.6 Image"
    },
    {
     "elo": 1034,
@@ -766,12 +766,12 @@
     "name": "ADM 3 Cloud (Image)"
    },
    {
-    "elo": 1012,
+    "elo": 1011,
     "id": "db7a9087-0b50-41f8-ac41-fb48db3aa459",
     "name": "FLUX.2 [dev] Turbo"
    },
    {
-    "elo": 1009,
+    "elo": 1008,
     "id": "3a03722d-32c0-44f3-adde-188c51b639f1",
     "name": "FLUX.2 [klein] 9B"
    },
@@ -1835,5 +1835,5 @@
    }
   ]
  },
- "updated_at": "2026-12-30T12:55:48Z"
+ "updated_at": "2026-12-30T22:48:13Z"
 }
